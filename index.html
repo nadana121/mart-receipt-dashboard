@@ -18,7 +18,6 @@
     -webkit-font-smoothing:antialiased;
     -webkit-tap-highlight-color:transparent;
   }
-  body.modal-open{overflow:hidden}
   .wrap{max-width:1060px;margin:0 auto;padding:22px 16px 44px}
   .num,.v,.amt,b,.pay-row b{font-variant-numeric:tabular-nums}
 
@@ -180,26 +179,18 @@
   .cmp-spark{text-align:right;line-height:0}
   .cmp-spark svg{display:inline-block}
 
-  /* ---------- modal ---------- */
-  .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto;background:rgba(16,30,25,.44);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-  .modal-back{position:absolute;inset:0;top:0;right:0;bottom:0;left:0}
-  .modal-card{position:relative;z-index:1;background:#fff;width:100%;max-width:780px;border-radius:18px;border:1px solid #e3ebe6;box-shadow:0 26px 64px rgba(10,28,20,.3);display:flex;flex-direction:column;max-height:calc(100vh - 44px);margin:auto}
-  .m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid #eef3ef}
-  .m-title{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
-  .m-sub{font-size:11.5px;color:#93a09a;margin-top:2px;line-height:1.5}
+  /* ---------- share panel (inline card, normal document flow) ---------- */
+  .share-panel{background:#fff;border:1.5px solid #a9d8c4;border-radius:16px;box-shadow:0 1px 2px rgba(25,45,35,.04),0 10px 24px rgba(25,45,35,.06);padding:14px 16px 13px;margin:0 0 14px;max-width:720px}
+  .sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:0 0 11px;border-bottom:1px solid #eef3ef}
+  .sh-title{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .sh-sub{font-size:11.5px;color:#93a09a;margin-top:2px;line-height:1.5}
   .iconbtn{border:0;background:transparent;font:inherit;font-size:16px;line-height:1;color:#a3aea8;cursor:pointer;border-radius:9px;padding:5px 7px;flex:0 0 auto}
   .iconbtn:hover{background:#f2f6f3;color:#41524a}
-  .m-body{padding:14px 18px 16px;overflow:auto;flex:1 1 auto}
-  .m-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #eef3ef;background:#fbfcfb;border-radius:0 0 18px 18px}
+  .sh-body{padding:12px 0 0}
+  .sh-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 0 0;margin-top:12px;border-top:1px solid #eef3ef}
   .f-err{font-size:12px;color:#c04a3c;flex:1 1 130px;min-height:1em;line-height:1.45}
-  .m-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
-  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#6d7c74;font-weight:600;letter-spacing:-.01em}
-  label.f.wide{grid-column:1/-1}
-  label.f input{font:inherit;font-weight:600;font-size:13px;color:#1f2a26;background:#fbfcfb;border:1px solid #e2ebe5;border-radius:10px;padding:9px 11px;width:100%;min-width:0}
-  label.f input:focus{outline:2px solid #b9e2d3;outline-offset:0;border-color:#8fd0b8;background:#fff}
+  .sh-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
   /* ---------- share (receipt photos) ---------- */
-  .share-card{max-width:520px}
   .drop{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1.5px dashed #bfe0d1;background:#f6fbf8;border-radius:15px;padding:22px 16px 20px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none;touch-action:manipulation}
   .drop:hover,.drop.drag{background:#eaf7f0;border-color:#8fd0b8}
   .drop.has{background:#f2faf6;border-style:solid;border-color:#a5d6c1}
@@ -267,14 +258,13 @@
     .cmp-delta b{display:inline}
     .cmp-spark{text-align:right}
     .cmp-stats{gap:16px}
-    .modal{padding:10px 8px}
-    .modal-card{max-height:calc(100vh - 20px);border-radius:16px}
-    .m-head{padding:13px 14px 10px}
-    .m-body{padding:12px 14px 14px}
-    .m-foot{padding:10px 14px;border-radius:0 0 16px 16px}
-    .share-card{max-width:100%}
+    .share-panel{padding:12px 12px 11px;border-radius:14px;margin-bottom:12px;max-width:100%}
+    .sh-head{padding-bottom:9px}
+    .sh-title{font-size:15px}
+    .sh-body{padding-top:10px}
+    .sh-foot{padding-top:10px;margin-top:10px}
     .drop{padding:18px 12px 16px}
-    .m-actions .btn{padding:8px 12px}
+    .sh-actions .btn{padding:8px 12px}
   }
   @media (max-width:380px){
     .day .amt{font-size:8.5px}
@@ -282,7 +272,7 @@
   }
   @media print{
     body{background:#fff}
-    .seg,.chip,.navbtn,.toolbar,.modal,.toast{display:none !important}
+    .seg,.chip,.navbtn,.toolbar,.share-panel,.toast{display:none !important}
     .card{box-shadow:none}
   }
 </style>
@@ -300,10 +290,42 @@
   </header>
 
   <div class="toolbar" role="toolbar" aria-label="영수증 보내기">
-    <button class="btn primary share" id="shareOpenBtn" data-act="share" type="button" style="touch-action:manipulation">📤 영수증 보내기</button>
+    <button class="btn primary share" id="shareOpenBtn" data-act="share" type="button" aria-controls="sharePanel" aria-expanded="false" style="touch-action:manipulation">📤 영수증 보내기</button>
     <span class="spacer"></span>
     <span class="ro-badge" id="roBadge">읽기 전용 · 영수증 <b id="roCount">0</b>장</span>
   </div>
+
+  <!-- ---------- 영수증 보내기 (툴바 바로 아래 인라인 카드) ---------- -->
+  <section class="share-panel" id="sharePanel" hidden style="display:none" tabindex="-1" aria-labelledby="shTitle">
+    <div class="sh-head">
+      <div>
+        <div class="sh-title" id="shTitle">📤 영수증 보내기</div>
+        <div class="sh-sub">새로 받은 마트 영수증 사진을 보내면 대시보드에 반영됩니다.</div>
+      </div>
+      <button class="iconbtn" data-act="share-close" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="sh-body">
+      <label class="drop" id="shDrop">
+        <span class="drop-icon">🖼️</span>
+        <b>영수증 사진 선택</b>
+        <span class="drop-sub">카메라로 찍은 사진·저장된 사진을 여러 장 고를 수 있어요.</span>
+        <input type="file" id="shFile" accept="image/*" multiple class="fileinput">
+      </label>
+
+      <div class="picked" id="shPicked" hidden></div>
+      <div class="sh-tip" id="shTip"></div>
+    </div>
+
+    <div class="sh-foot">
+      <div class="f-err" id="shErr"></div>
+      <div class="sh-actions">
+        <button class="btn" data-act="share-close" type="button">닫기</button>
+        <button class="btn" id="shMail" data-act="share-mail" type="button">메일 앱으로 보내기</button>
+        <button class="btn primary" id="shSend" data-act="share-send" type="button" disabled>카톡 / 메일로 보내기</button>
+      </div>
+    </div>
+  </section>
 
   <section class="sum" id="summary" aria-label="요약"></section>
 
@@ -350,40 +372,7 @@
   </footer>
 </div>
 
-<!-- ---------- 영수증 보내기 모달 ---------- -->
-<div class="modal" id="shareModal" hidden style="display:none">
-  <div class="modal-back" data-act="share-close"></div>
-  <div class="modal-card share-card" role="dialog" aria-modal="true" aria-labelledby="shTitle">
-    <div class="m-head">
-      <div>
-        <div class="m-title" id="shTitle">📤 영수증 보내기</div>
-        <div class="m-sub">새로 받은 마트 영수증 사진을 보내면 대시보드에 반영됩니다.</div>
-      </div>
-      <button class="iconbtn" data-act="share-close" type="button" aria-label="닫기">✕</button>
-    </div>
-
-    <div class="m-body">
-      <label class="drop" id="shDrop">
-        <span class="drop-icon">🖼️</span>
-        <b>영수증 사진 선택</b>
-        <span class="drop-sub">카메라로 찍은 사진·저장된 사진을 여러 장 고를 수 있어요.</span>
-        <input type="file" id="shFile" accept="image/*" multiple class="fileinput">
-      </label>
-
-      <div class="picked" id="shPicked" hidden></div>
-      <div class="sh-tip" id="shTip"></div>
-    </div>
-
-    <div class="m-foot">
-      <div class="f-err" id="shErr"></div>
-      <div class="m-actions">
-        <button class="btn" data-act="share-close" type="button">닫기</button>
-        <button class="btn" id="shMail" data-act="share-mail" type="button">메일 앱으로 보내기</button>
-        <button class="btn primary" id="shSend" data-act="share-send" type="button" disabled>카톡 / 메일로 보내기</button>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1563,13 +1552,22 @@
     }
   }
 
-  function showShareModal(on){
-    var m = document.getElementById('shareModal');
-    if (!m) return;
-    m.hidden = !on;
-    try { m.style.display = on ? 'flex' : 'none'; } catch(e){}
-    if (document.body && document.body.classList) document.body.classList.toggle('modal-open', !!on);
-    if (on && typeof m.scrollTop === 'number') m.scrollTop = 0;
+  function showSharePanel(on){
+    var p = document.getElementById('sharePanel');
+    if (!p) return;
+    p.hidden = !on;
+    try { p.style.display = on ? 'block' : 'none'; } catch(e){}
+    var btn = document.getElementById('shareOpenBtn');
+    if (btn && btn.setAttribute) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    /* 페이지 스크롤은 잠그지 않습니다(삼성인터넷에서 화면이 가려지던 문제). */
+    if (on && p.scrollIntoView){
+      try { p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(e){}
+    }
+  }
+
+  function sharePanelOpen(){
+    var p = document.getElementById('sharePanel');
+    return !!(p && !p.hidden && p.style.display !== 'none');
   }
 
   function shareErr(msg){ var e = document.getElementById('shErr'); if (e) e.textContent = msg; }
@@ -1580,12 +1578,17 @@
     if (inp){ try { inp.value = ''; } catch(e){} }
     shareErr('');
     syncShareUI();
-    showShareModal(true);
-    var drop = document.getElementById('shDrop');
-    if (drop && drop.focus){ try { drop.focus(); } catch(e){} }
+    showSharePanel(true);
+    var p = document.getElementById('sharePanel');
+    if (p && p.focus){ try { p.focus({ preventScroll: true }); } catch(e){ try { p.focus(); } catch(e2){} } }
   }
 
-  function closeShare(){ showShareModal(false); }
+  function closeShare(){ showSharePanel(false); }
+
+  function toggleShare(){
+    if (sharePanelOpen()) closeShare();
+    else openShare();
+  }
 
   function clearShare(){
     shareFiles = [];
@@ -1713,7 +1716,7 @@
     if (!btn) return;
     btn.addEventListener('click', function(e){
       if (e && e.preventDefault) e.preventDefault();
-      openShare();
+      toggleShare();
     });
   })();
 
@@ -1748,8 +1751,7 @@
   })();
 
   document.addEventListener('keydown', function(e){
-    var m = document.getElementById('shareModal');
-    if (e && e.key === 'Escape' && m && !m.hidden) showShareModal(false);
+    if (e && e.key === 'Escape' && sharePanelOpen()) showSharePanel(false);
   });
 
   document.addEventListener('click', function(e){
@@ -1758,7 +1760,7 @@
     var el = (t.dataset && t.dataset.act) ? t : (t.closest ? t.closest('[data-act]') : null);
     if (!el || !el.dataset) return;
     var act = el.dataset.act;
-    if (act === 'share'){ if (el.id === 'shareOpenBtn') return; openShare(); return; }
+    if (act === 'share'){ if (el.id === 'shareOpenBtn') return; toggleShare(); return; }
     if (act === 'share-close'){ closeShare(); return; }
     if (act === 'share-send'){ sendShare(); return; }
     if (act === 'share-mail'){ mailShare(); return; }
