@@ -270,6 +270,12 @@
     .day .amt{font-size:8.5px}
     .scard .v{font-size:17px}
   }
+  @media (max-width:420px){
+    .sh-actions{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .sh-actions .btn{width:100%;padding:9px 10px}
+    .sh-actions #shSend{grid-column:1/-1;order:-1}
+    .sh-foot{gap:6px}
+  }
   @media print{
     body{background:#fff}
     .seg,.chip,.navbtn,.toolbar,.share-panel,.toast{display:none !important}
