@@ -44,10 +44,9 @@
   .btn.mini{font-size:11.5px;padding:4px 9px;border-radius:9px;box-shadow:none}
   .spacer{flex:1 1 auto}
   .fileinput{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;border:0;padding:0}
-  .save-state{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#93a09a;white-space:nowrap}
-  .save-state i{width:6px;height:6px;border-radius:50%;background:#3bc08e;display:inline-block;flex:0 0 auto}
-  .save-state.off{color:#b8853a}
-  .save-state.off i{background:#d9a13c}
+  .ro-badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#6d7c74;background:#f1f6f2;border:1px solid #e2ebe4;border-radius:999px;padding:5px 11px;white-space:nowrap}
+  .ro-badge b{font-weight:800;color:#0f8b6d}
+  .toolbar .btn.share{font-size:13px;padding:9px 15px}
 
   /* ---------- summary ---------- */
   .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
@@ -194,32 +193,28 @@
   label.f.wide{grid-column:1/-1}
   label.f input{font:inherit;font-weight:600;font-size:13px;color:#1f2a26;background:#fbfcfb;border:1px solid #e2ebe5;border-radius:10px;padding:9px 11px;width:100%;min-width:0}
   label.f input:focus{outline:2px solid #b9e2d3;outline-offset:0;border-color:#8fd0b8;background:#fff}
-  .m-sec{margin:15px 0 12px}
-  .m-sec-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#93a09a;margin-bottom:6px}
-  .m-sec-head b{font-size:12.5px;color:#41524a;font-weight:800}
-  .rows{display:grid;gap:6px}
-  .ihead,.irow{display:grid;grid-template-columns:1.5fr 52px 88px 74px 1.1fr 84px 24px;gap:6px;align-items:center}
-  .ihead{font-size:10.5px;color:#a3aea8;padding:0 2px}
-  .icell{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .icap{display:none;font-size:10px;color:#a3aea8;font-weight:600;padding-left:2px}
-  .irow input{font:inherit;font-weight:600;font-size:12.5px;color:#1f2a26;padding:7px 8px;border:1px solid #e6eee8;border-radius:9px;background:#fdfefd;width:100%;min-width:0}
-  .irow input:focus{outline:2px solid #cfeee1;outline-offset:0;border-color:#8fd0b8;background:#fff}
-  .irow .i-amt{font-size:12.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .i-del{border:0;background:transparent;color:#b9c4be;font-size:15px;line-height:1;cursor:pointer;border-radius:8px;padding:3px 4px}
-  .i-del:hover{background:#fdf1ef;color:#c04a3c}
-  .addrow{margin-top:7px;font:inherit;font-size:12px;font-weight:700;color:#0f8b6d;background:#f2faf6;border:1px dashed #bfe0d1;border-radius:10px;padding:7px 12px;cursor:pointer;width:100%}
-  .addrow:hover{background:#e9f7f0;border-color:#a5d6c1}
-  .f-total{margin-top:13px;background:#f8fbf9;border:1px solid #e9f1eb;border-radius:12px;padding:11px 13px;display:grid;gap:6px}
-  .ft-line{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#5b6b64}
-  .ft-line b{font-variant-numeric:tabular-nums;font-size:13px}
-  .ft-line.big{font-size:14.5px;color:#1f2a26;font-weight:800;padding-top:6px;border-top:1px dashed #dfeae3}
-  .ft-line.big b{font-size:17px;font-weight:800}
-  .ft-hint{font-size:11px;color:#b8853a;line-height:1.5}
-  .ft-hint:empty{display:none}
-  .chk{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#6d7c74;font-weight:600;cursor:pointer;margin-top:2px}
-  .chk input{width:14px;height:14px;accent-color:#0f8b6d}
-  .f-total label.f{margin-top:4px}
-  .pay-hint{font-size:11px;color:#a3aea8;grid-column:1/-1;margin-top:-2px}
+  /* ---------- share (receipt photos) ---------- */
+  .share-card{max-width:520px}
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1.5px dashed #bfe0d1;background:#f6fbf8;border-radius:15px;padding:22px 16px 20px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none}
+  .drop:hover,.drop.drag{background:#eaf7f0;border-color:#8fd0b8}
+  .drop.has{background:#f2faf6;border-style:solid;border-color:#a5d6c1}
+  .drop .drop-icon{font-size:26px;line-height:1}
+  .drop b{font-size:13.5px;font-weight:800;color:#1f2a26;letter-spacing:-.01em}
+  .drop .drop-sub{font-size:11.5px;color:#93a09a;line-height:1.5}
+  .picked{margin-top:11px;border:1px solid #e9f1eb;background:#fbfdfc;border-radius:13px;padding:10px 12px}
+  .pk-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:#6d7c74;margin-bottom:5px}
+  .pk-head b{font-size:12.5px;font-weight:800;color:#0f8b6d}
+  .pk-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px;max-height:132px;overflow:auto}
+  .pk-list li{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#41524a;font-weight:600}
+  .pk-list li i{font-style:normal;font-size:11px;color:#a3aea8;flex:0 0 auto}
+  .pk-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-tip{margin-top:11px;font-size:11.5px;line-height:1.6;color:#6d7c74;background:#f8fbf9;border:1px solid #edf3ee;border-radius:11px;padding:9px 11px}
+  .sh-tip b{color:#1f2a26}
+  .sh-tip.ok{background:#f1faf5;border-color:#d5ece0;color:#2c6a53}
+  .sh-tip.warn{background:#fff8ec;border-color:#f2e2c4;color:#8a6420}
+  .btn.hi{border-color:#e0b062;background:#fff6e6;color:#8a5a12;box-shadow:0 0 0 3px rgba(224,176,98,.18);font-weight:800}
+  .btn.hi:hover{background:#ffefd4;border-color:#d9a13c;color:#7a4d0a}
+  .btn[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}
 
   /* ---------- toast ---------- */
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:80;background:#183a2e;color:#eafaf3;font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(10,28,20,.32);opacity:0;pointer-events:none;transition:.22s;max-width:calc(100vw - 32px);text-align:center}
@@ -240,7 +235,6 @@
     .sub{font-size:12px}
     .top-file{display:none}
     .toolbar .btn{font-size:12px;padding:7px 11px}
-    .save-state{font-size:11px;flex:1 1 100%;order:9}
     .sum{gap:9px}
     .scard{padding:12px 13px;border-radius:14px}
     .scard .v{font-size:19px}
@@ -273,12 +267,8 @@
     .m-head{padding:13px 14px 10px}
     .m-body{padding:12px 14px 14px}
     .m-foot{padding:10px 14px;border-radius:0 0 16px 16px}
-    .f-grid{grid-template-columns:1fr}
-    .ihead{display:none}
-    .irow{grid-template-columns:1fr 1fr;gap:5px;padding:9px 9px 8px;border:1px solid #eef4f0;border-radius:11px;background:#fcfdfc}
-    .icap{display:block}
-    .irow .i-name-cell{grid-column:1/-1}
-    .irow .i-amt{grid-column:1/2;text-align:left;padding-top:2px}
+    .share-card{max-width:100%}
+    .drop{padding:18px 12px 16px}
     .m-actions .btn{padding:8px 12px}
   }
   @media (max-width:380px){
@@ -287,7 +277,7 @@
   }
   @media print{
     body{background:#fff}
-    .seg,.chip,.navbtn,.toolbar,.rc-actions,.modal,.toast{display:none !important}
+    .seg,.chip,.navbtn,.toolbar,.modal,.toast{display:none !important}
     .card{box-shadow:none}
   }
 </style>
@@ -304,15 +294,11 @@
     <div class="top-file">데이터 <code>mart-receipts.json</code></div>
   </header>
 
-  <div class="toolbar" role="toolbar" aria-label="영수증 관리">
-    <button class="btn primary" data-act="add" type="button">＋ 영수증 추가</button>
-    <button class="btn" data-act="export" type="button">JSON 내보내기</button>
-    <button class="btn" data-act="import" type="button">JSON 가져오기</button>
-    <button class="btn danger" data-act="reset" type="button">초기 데이터로 되돌리기</button>
+  <div class="toolbar" role="toolbar" aria-label="영수증 보내기">
+    <button class="btn primary share" data-act="share" type="button">📤 영수증 보내기</button>
     <span class="spacer"></span>
-    <span class="save-state" id="saveState"><i></i>불러오는 중…</span>
+    <span class="ro-badge" id="roBadge">읽기 전용 · 영수증 <b id="roCount">0</b>장</span>
   </div>
-  <input type="file" id="importFile" accept="application/json,.json" class="fileinput" tabindex="-1" aria-hidden="true">
 
   <section class="sum" id="summary" aria-label="요약"></section>
 
@@ -353,60 +339,42 @@
   </section>
 
   <footer class="foot">
-    <b>데이터 관리</b> — 위의 <b>＋ 영수증 추가</b>로 대시보드에서 바로 입력하고, 상세 화면의 <b>수정</b>·<b>삭제</b>로 고칠 수 있습니다.
-    변경 내용은 이 브라우저에 자동 저장되며(localStorage), <b>JSON 내보내기</b>로 <code>mart-receipts.json</code>과 같은 형식의 파일을 백업하거나 다른 기기에서 <b>JSON 가져오기</b>로 불러올 수 있습니다.
+    <b>읽기 전용 화면</b> — 이 대시보드는 공유용이라 누구나 같은 내용을 봅니다. 화면에서는 고치거나 지울 수 없습니다.
+    새로 받은 영수증 사진은 위의 <b>📤 영수증 보내기</b>로 카카오톡이나 메일로 보내 주세요. 보낸 사진으로 데이터를 갱신합니다.
     품목의 <code>name</code>(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.
   </footer>
 </div>
 
-<!-- ---------- 영수증 입력/수정 모달 ---------- -->
-<div class="modal" id="modal" hidden>
-  <div class="modal-back" data-act="cancel"></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+<!-- ---------- 영수증 보내기 모달 ---------- -->
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-back" data-act="share-close"></div>
+  <div class="modal-card share-card" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="m-head">
       <div>
-        <div class="m-title" id="mTitle">영수증 추가</div>
-        <div class="m-sub" id="mSub">입력한 내용은 이 브라우저에 저장되고, JSON으로 내보낼 수 있습니다.</div>
+        <div class="m-title" id="shTitle">📤 영수증 보내기</div>
+        <div class="m-sub">새로 받은 마트 영수증 사진을 보내면 대시보드에 반영됩니다.</div>
       </div>
-      <button class="iconbtn" data-act="cancel" type="button" aria-label="닫기">✕</button>
+      <button class="iconbtn" data-act="share-close" type="button" aria-label="닫기">✕</button>
     </div>
 
     <div class="m-body">
-      <div class="f-grid">
-        <label class="f"><span>날짜 *</span><input type="date" id="f-date"></label>
-        <label class="f"><span>시간 (선택)</span><input type="time" id="f-time"></label>
-        <label class="f wide"><span>매장</span><input type="text" id="f-store" list="storeList" placeholder="예: 코스트코코리아 천안점"></label>
-        <datalist id="storeList"></datalist>
-      </div>
+      <label class="drop" id="shDrop">
+        <span class="drop-icon">🖼️</span>
+        <b>영수증 사진 선택</b>
+        <span class="drop-sub">카메라로 찍은 사진·저장된 사진을 여러 장 고를 수 있어요.</span>
+        <input type="file" id="shFile" accept="image/*" multiple class="fileinput" tabindex="-1" aria-hidden="true">
+      </label>
 
-      <div class="m-sec">
-        <div class="m-sec-head"><b>품목</b><span id="f-count">0개 품목</span></div>
-        <div class="rows" id="f-items"></div>
-        <button class="addrow" data-act="add-item" type="button">＋ 품목 추가</button>
-      </div>
-
-      <div class="f-grid">
-        <label class="f"><span>결제 수단 (선택)</span><input type="text" id="f-pay" placeholder="예: 카드 · 현금 · 상품권"></label>
-        <label class="f"><span>결제 금액 (선택)</span><input type="number" id="f-payamt" min="0" step="1" inputmode="numeric" placeholder="비우면 합계와 같게"></label>
-        <div class="pay-hint" id="f-payhint"></div>
-      </div>
-
-      <div class="f-total">
-        <div class="ft-line"><span>품목 합계</span><b id="f-sum">0원</b></div>
-        <label class="chk"><input type="checkbox" id="f-override"> 합계 직접 입력</label>
-        <label class="f" id="f-override-wrap" hidden><span>합계 금액</span><input type="number" id="f-total-input" min="0" step="1" inputmode="numeric"></label>
-        <div class="ft-hint" id="f-diff"></div>
-        <div class="ft-line big"><span>합계</span><b id="f-total">0원</b></div>
-        <label class="f"><span>비고 (선택)</span><input type="text" id="f-note" placeholder="예: 쿠폰할인 52,500원 반영"></label>
-      </div>
+      <div class="picked" id="shPicked" hidden></div>
+      <div class="sh-tip" id="shTip"></div>
     </div>
 
     <div class="m-foot">
-      <div class="f-err" id="f-err"></div>
+      <div class="f-err" id="shErr"></div>
       <div class="m-actions">
-        <button class="btn danger" data-act="del" id="f-del" type="button" hidden>삭제</button>
-        <button class="btn" data-act="cancel" type="button">취소</button>
-        <button class="btn primary" data-act="save" type="button">저장</button>
+        <button class="btn" data-act="share-close" type="button">닫기</button>
+        <button class="btn" id="shMail" data-act="share-mail" type="button">메일 앱으로 보내기</button>
+        <button class="btn primary" id="shSend" data-act="share-send" type="button" disabled>카톡 / 메일로 보내기</button>
       </div>
     </div>
   </div>
@@ -421,7 +389,7 @@
   "currency": "KRW",
   "storeLabel": "코스트코 · 트레이더스 · 이마트",
   "storeNote": "코스트코 영수증은 상호가 '코스트코코리아 천안점'으로 표기됨. 2026년 11월 두 건은 상호 표기가 없어 품목 접두어 'TS'와 신세계포인트 적립으로 트레이더스 계열 매장 거래로 확인.",
-  "howToAdd": "대시보드 상단의 '영수증 추가' 버튼으로 바로 추가·수정·삭제할 수 있습니다(이 브라우저에 자동 저장). 이 JSON은 최초 데이터이며, 대시보드의 'JSON 내보내기'로 같은 형식으로 내려받아 백업하거나 다른 기기에서 'JSON 가져오기'로 불러올 수 있습니다. name(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.",
+  "howToAdd": "이 대시보드는 공유용 읽기 전용 화면입니다. 새로 받은 영수증 사진은 대시보드 상단의 '📤 영수증 보내기'로 카카오톡·메일로 보내면 반영됩니다. name(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.",
   "receipts": [
     {
       "id": "20260828-1915-costco-cheonan",
@@ -996,14 +964,10 @@
   /* =========================================================
      data
      ========================================================= */
-  var STORE_KEY = 'martReceiptDashboard.v1';
   var EMBEDDED = JSON.parse(document.getElementById('mart-data').textContent);
-  var LS = (function(){ try { return window.localStorage; } catch(e){ return null; } })();
 
   var DATA = null;
   var R = [];
-  var storageOk = true;
-  var usedSaved = false;
 
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -1044,24 +1008,6 @@
     return out;
   }
 
-  function readSaved(){
-    if (!LS) return null;
-    try {
-      var raw = LS.getItem(STORE_KEY);
-      if (!raw) return null;
-      var p = JSON.parse(raw);
-      if (!p || !p.receipts || p.receipts.length === undefined) return null;
-      return normalizeData(p);
-    } catch(e){ return null; }
-  }
-
-  function persist(){
-    if (DATA) DATA.updatedAt = ymd(new Date());
-    if (!LS){ storageOk = false; return; }
-    try { LS.setItem(STORE_KEY, JSON.stringify(DATA)); storageOk = true; }
-    catch(e){ storageOk = false; }
-  }
-
   function rebuild(){
     R = DATA.receipts.slice().sort(function(a, b){
       var ka = a.date + ' ' + (a.time || '');
@@ -1077,7 +1023,6 @@
   var TODAY = new Date();
   var TODAY_STR = ymd(TODAY);
   var state = { y: 0, m: 0, sel: null, scope: 'month' };
-  var form = { mode: 'add', id: null, items: [], payOriginal: '', orig: null };
 
   /* =========================================================
      aggregation
@@ -1269,7 +1214,7 @@
     var mr = receiptsOfMonth(state.y, state.m);
     var foot = document.getElementById('calFoot');
     if (!mr.length){
-      foot.innerHTML = '이 달에는 영수증이 없습니다. <b>‹ ›</b>로 다른 달을 확인하거나 <b>＋ 영수증 추가</b>로 기록하세요.';
+      foot.innerHTML = '이 달에는 영수증이 없습니다. <b>‹ ›</b>로 다른 달을 확인해 주세요.';
       return;
     }
     var byMethod = {};
@@ -1301,9 +1246,7 @@
     if (!list.length){
       el.innerHTML = '<div class="empty"><span class="em">🗓️</span>' +
         (state.sel ? '선택한 날짜에 영수증이 없습니다.' : '날짜를 선택하면 그날 영수증 상세가 표시됩니다.') +
-        '<br>달력에서 <b>금액이 표시된 날짜</b>를 누르거나, 새 영수증을 바로 추가하세요.' +
-        '<div style="margin-top:13px"><button class="btn primary" type="button" data-act="add-day">＋ ' +
-        (state.sel ? longDate(state.sel) : '새 날짜') + ' 영수증 추가</button></div></div>';
+        '<br>달력에서 <b>금액이 표시된 날짜</b>를 눌러 확인하세요.</div>';
       return;
     }
 
@@ -1331,10 +1274,7 @@
         '<b>' + (r.time ? esc(r.time) : '시간 미상') + '</b>' +
         '<span class="dot"></span><span>' + esc(r.store || DATA.storeLabel) + '</span>' +
         (r.pos ? '<span class="dot"></span><span>POS ' + esc(r.pos) + '</span>' : '') +
-        '<span class="rc-actions">' +
-          '<button class="btn mini" type="button" data-act="edit" data-rid="' + esc(r.id) + '">수정</button>' +
-          '<button class="btn mini danger" type="button" data-act="del" data-rid="' + esc(r.id) + '">삭제</button>' +
-        '</span></div>';
+        '</div>';
 
       html += '<table class="items"><thead><tr>' +
         '<th style="width:46%">품명</th><th class="r">단가 × 수량</th><th class="r">금액</th>' +
@@ -1486,20 +1426,11 @@
   }
 
   /* =========================================================
-     render: save state / toast
+     render: read-only badge / toast
      ========================================================= */
-  function renderSaveState(){
-    var el = document.getElementById('saveState');
-    if (!el) return;
-    if (!storageOk){
-      el.className = 'save-state off';
-      el.innerHTML = '<i></i>브라우저 저장이 막혀 새로고침하면 초기 데이터로 돌아갑니다 — JSON 내보내기로 백업하세요';
-      return;
-    }
-    el.className = 'save-state';
-    el.innerHTML = '<i></i>' + (usedSaved ? '이 브라우저에 저장됨' : '기본 데이터') +
-      ' · 영수증 ' + R.length + '장' +
-      (usedSaved && DATA.updatedAt ? ' · ' + longDate(DATA.updatedAt) + ' 갱신' : '');
+  function renderRoBadge(){
+    var el = document.getElementById('roCount');
+    if (el) el.textContent = String(R.length);
   }
 
   var toastTimer = null;
@@ -1518,396 +1449,152 @@
     renderCal();
     renderDetail();
     renderCmp();
-    renderSaveState();
+    renderRoBadge();
   }
   function refresh(){ rebuild(); renderAll(); }
 
   /* =========================================================
-     form: open / render / sync
+     share: 영수증 사진 보내기 (카톡 / 메일)
      ========================================================= */
-  function getF(id){ var e = document.getElementById(id); return e && e.value != null ? String(e.value) : ''; }
-  function setF(id, v){ var e = document.getElementById(id); if (e) e.value = v == null ? '' : String(v); }
-  function clearErr(){ var e = document.getElementById('f-err'); if (e) e.textContent = ''; }
-  function blankItem(){ return { name:'', qty:1, unitPrice:0, discount:0, note:'', tax:null, category:null, rawName:null, fixedAmount:null }; }
+  var shareFiles = [];
 
-  function rowAmount(it){
-    if (it.fixedAmount != null) return Math.max(0, num(it.fixedAmount));
-    return Math.max(0, num(it.unitPrice) * num(it.qty) - num(it.discount));
-  }
-  function formSum(){ return form.items.reduce(function(a, it){ return a + rowAmount(it); }, 0); }
-
-  function renderStoreList(){
-    var dl = document.getElementById('storeList');
-    if (!dl) return;
-    var seen = [];
-    DATA.receipts.forEach(function(r){
-      var s = String(r.store || '').trim();
-      if (s && seen.indexOf(s) < 0) seen.push(s);
-    });
-    dl.innerHTML = seen.map(function(s){ return '<option value="' + esc(s) + '"></option>'; }).join('');
+  function kb(n){
+    n = Number(n) || 0;
+    if (n >= 1024 * 1024) return (Math.round(n / 1024 / 102.4) / 10) + 'MB';
+    return Math.max(1, Math.round(n / 1024)) + 'KB';
   }
 
-  function renderRows(){
-    var box = document.getElementById('f-items');
-    var html = '<div class="ihead"><span>품목명</span><span>수량</span><span>단가</span><span>할인</span><span>비고/할인명</span><span style="text-align:right">실구매가</span><span></span></div>';
-    form.items.forEach(function(it, i){
-      html += '<div class="irow" data-i="' + i + '">' +
-        '<label class="icell i-name-cell"><span class="icap">품목명</span>' +
-          '<input class="i-name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '" placeholder="예: 초밥세트32P" aria-label="' + (i+1) + '번째 품목명"></label>' +
-        '<label class="icell"><span class="icap">수량</span>' +
-          '<input class="i-qty" data-i="' + i + '" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(it.qty) + '" aria-label="수량"></label>' +
-        '<label class="icell"><span class="icap">단가</span>' +
-          '<input class="i-unit" data-i="' + i + '" data-f="unitPrice" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.unitPrice) + '" aria-label="단가"></label>' +
-        '<label class="icell"><span class="icap">할인</span>' +
-          '<input class="i-disc" data-i="' + i + '" data-f="discount" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.discount) + '" aria-label="할인액"></label>' +
-        '<label class="icell"><span class="icap">비고/할인명</span>' +
-          '<input class="i-note" data-i="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="예: IRC 할인" aria-label="비고"></label>' +
-        '<span class="i-amt" id="f-amt-' + i + '">' + won(rowAmount(it)) + '</span>' +
-        '<button class="i-del" type="button" data-act="del-item" data-i="' + i + '" aria-label="이 품목 삭제">×</button>' +
-      '</div>';
-    });
-    box.innerHTML = html;
-    document.getElementById('f-count').textContent = form.items.length + '개 품목';
+  function canShareFiles(){
+    if (!shareFiles.length) return false;
+    try {
+      if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) return false;
+      if (typeof File === 'undefined') return false;
+      return !!navigator.canShare({ files: shareFiles });
+    } catch(e){ return false; }
   }
 
-  function syncTotals(){
-    var sum = formSum();
-    var ov = document.getElementById('f-override');
-    var on = !!(ov && ov.checked);
-    var wrap = document.getElementById('f-override-wrap');
-    if (wrap) wrap.hidden = !on;
-    var total = sum;
-    if (on){
-      var raw = getF('f-total-input').trim();
-      if (raw) total = Math.max(0, num(raw));
+  function syncShareUI(){
+    var drop = document.getElementById('shDrop');
+    var box = document.getElementById('shPicked');
+    var send = document.getElementById('shSend');
+    var mail = document.getElementById('shMail');
+    var tip = document.getElementById('shTip');
+    var ok = canShareFiles();
+
+    if (drop) drop.classList.toggle('has', shareFiles.length > 0);
+    if (send) send.disabled = !shareFiles.length;
+    if (mail) mail.classList.toggle('hi', shareFiles.length > 0 && !ok);
+
+    if (box){
+      if (!shareFiles.length){
+        box.hidden = true;
+        box.innerHTML = '';
+      } else {
+        var total = shareFiles.reduce(function(a, f){ return a + (Number(f.size) || 0); }, 0);
+        var items = shareFiles.map(function(f){
+          return '<li><span>' + esc(f.name || '사진') + '</span><i>' + kb(f.size) + '</i></li>';
+        }).join('');
+        box.innerHTML = '<div class="pk-head"><b>사진 ' + shareFiles.length + '장</b><span>합계 ' + kb(total) + '</span></div>' +
+          '<ul class="pk-list">' + items + '</ul>' +
+          '<button class="btn mini" type="button" data-act="share-clear">선택 취소</button>';
+        box.hidden = false;
+      }
     }
-    document.getElementById('f-sum').textContent = won(sum);
-    document.getElementById('f-total').textContent = won(total);
-    var diffEl = document.getElementById('f-diff');
-    if (diffEl){
-      var diff = total - sum;
-      diffEl.textContent = (on && diff !== 0)
-        ? '품목 합계 ' + won(sum) + '와(과) ' + (diff > 0 ? '+' : '−') + won(Math.abs(diff)) + ' 차이 납니다. 저장하면 영수증 합계 ' + won(total) + '로 기록됩니다.'
-        : '';
+
+    if (tip){
+      if (!shareFiles.length){
+        tip.className = 'sh-tip';
+        tip.innerHTML = '사진을 고르면 <b>카톡 / 메일로 보내기</b>가 켜집니다.';
+      } else if (ok){
+        tip.className = 'sh-tip ok';
+        tip.innerHTML = '이 브라우저는 사진을 바로 보낼 수 있습니다. <b>카톡 / 메일로 보내기</b>를 누르면 카카오톡·Gmail 같은 앱 선택창이 열립니다.';
+      } else {
+        tip.className = 'sh-tip warn';
+        tip.innerHTML = '이 브라우저는 사진과 함께 공유창을 여는 기능을 지원하지 않습니다. 아래 <b>메일 앱으로 보내기</b>로 메일 앱을 열고 사진을 첨부해 주세요.';
+      }
     }
   }
 
-  function showModal(on){
-    var m = document.getElementById('modal');
+  function showShareModal(on){
+    var m = document.getElementById('shareModal');
     if (!m) return;
     m.hidden = !on;
     if (document.body && document.body.classList) document.body.classList.toggle('modal-open', !!on);
     if (on && typeof m.scrollTop === 'number') m.scrollTop = 0;
   }
 
-  function errMsg(msg){ var e = document.getElementById('f-err'); if (e) e.textContent = msg; return false; }
+  function shareErr(msg){ var e = document.getElementById('shErr'); if (e) e.textContent = msg; }
 
-  function openAdd(presetDate){
-    form.mode = 'add'; form.id = null; form.orig = null; form.payOriginal = '';
-    form.items = [blankItem()];
-    var lastStore = '';
-    for (var i = DATA.receipts.length - 1; i >= 0; i--){
-      if (DATA.receipts[i].store){ lastStore = DATA.receipts[i].store; break; }
-    }
-    setF('f-date', presetDate || state.sel || TODAY_STR);
-    setF('f-time', '');
-    setF('f-store', lastStore);
-    setF('f-pay', ''); setF('f-payamt', '');
-    setF('f-note', ''); setF('f-total-input', '');
-    clearErr();
-    var ov = document.getElementById('f-override');
-    if (ov) ov.checked = false;
-    var wrap = document.getElementById('f-override-wrap');
-    if (wrap) wrap.hidden = true;
-    var hint = document.getElementById('f-payhint');
-    if (hint) hint.textContent = '';
-    var del = document.getElementById('f-del');
-    if (del) del.hidden = true;
-    document.getElementById('mTitle').textContent = '영수증 추가';
-    document.getElementById('mSub').textContent = '날짜와 품목을 입력하면 달력·월별 합계·품목 비교가 바로 다시 계산됩니다.';
-    renderStoreList(); renderRows(); syncTotals();
-    showModal(true);
-    var d = document.getElementById('f-date');
-    if (d && d.focus) { try { d.focus(); } catch(e){} }
+  function openShare(){
+    shareFiles = [];
+    var inp = document.getElementById('shFile');
+    if (inp){ try { inp.value = ''; } catch(e){} }
+    shareErr('');
+    syncShareUI();
+    showShareModal(true);
+    var drop = document.getElementById('shDrop');
+    if (drop && drop.focus){ try { drop.focus(); } catch(e){} }
   }
 
-  function openEdit(id){
-    var r = null;
-    for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) r = DATA.receipts[i];
-    if (!r) return;
-    form.mode = 'edit'; form.id = r.id; form.orig = r;
-    form.items = r.items.map(function(it){
-      var labels = (it.discounts || []).map(function(x){ return x.label || ''; }).filter(function(x){ return !!x; });
-      return {
-        name: it.name,
-        qty: it.qty,
-        unitPrice: it.unitPrice,
-        discount: sumDisc(it),
-        note: labels.join(', ') || (it.note || ''),
-        tax: it.tax || null,
-        category: it.category || null,
-        rawName: it.rawName || null,
-        fixedAmount: it.amount
-      };
-    });
-    if (!form.items.length) form.items = [blankItem()];
-    setF('f-date', r.date);
-    setF('f-time', r.time || '');
-    setF('f-store', r.store || '');
-    var pm = r.payments.length ? r.payments[0].method : '';
-    form.payOriginal = pm;
-    setF('f-pay', pm);
-    setF('f-payamt', r.payments.length === 1 ? r.payments[0].amount : '');
-    setF('f-note', r.note || '');
-    clearErr();
-    var ov = document.getElementById('f-override');
-    if (ov) ov.checked = false;
-    var wrap = document.getElementById('f-override-wrap');
-    if (wrap) wrap.hidden = true;
-    setF('f-total-input', '');
-    var hint = document.getElementById('f-payhint');
-    if (hint) hint.textContent = r.payments.length > 1
-      ? '이 영수증은 결제 ' + r.payments.length + '건(' + r.payments.map(function(p){ return p.method + ' ' + won(p.amount); }).join(' + ') + ')입니다. 결제 수단을 바꾸면 1건으로 대체됩니다.'
-      : '';
-    var del = document.getElementById('f-del');
-    if (del) del.hidden = false;
-    document.getElementById('mTitle').textContent = '영수증 수정';
-    document.getElementById('mSub').textContent = longDate(r.date) + ' ' + (r.time || '시간 미상') + ' · ' + (r.store || DATA.storeLabel);
-    renderStoreList(); renderRows(); syncTotals();
-    showModal(true);
+  function closeShare(){ showShareModal(false); }
+
+  function clearShare(){
+    shareFiles = [];
+    var inp = document.getElementById('shFile');
+    if (inp){ try { inp.value = ''; } catch(e){} }
+    shareErr('');
+    syncShareUI();
   }
 
-  /* =========================================================
-     form: save / delete
-     ========================================================= */
-  function computeTax(items, total){
-    var allKnown = items.every(function(it){ return it.tax === '면세' || it.tax === '과세'; });
-    if (!allKnown) return null;
-    var taxFree = items.filter(function(it){ return it.tax === '면세'; }).reduce(function(a, it){ return a + it.amount; }, 0);
-    var taxable = Math.round((total - taxFree) / 1.1);
-    return { taxFree: taxFree, taxable: taxable, vat: total - taxFree - taxable };
+  function pickFiles(list){
+    var all = Array.prototype.slice.call(list || []);
+    var imgs = all.filter(function(f){ return !f.type || String(f.type).indexOf('image/') === 0; });
+    shareFiles = imgs;
+    if (all.length && !imgs.length) shareErr('이미지 파일만 보낼 수 있습니다.');
+    else shareErr('');
+    syncShareUI();
   }
 
-  function uniqueId(date, time){
-    var id = makeId(date, time);
-    var guard = 0;
-    while (guard++ < 50){
-      var dup = false;
-      for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) dup = true;
-      if (!dup) break;
-      id = makeId(date, time);
+  function sendShare(){
+    shareErr('');
+    if (!shareFiles.length){
+      shareErr('영수증 사진을 먼저 선택해 주세요.');
+      return;
     }
-    return id;
-  }
-
-  function submitForm(){
-    clearErr();
-    var date = getF('f-date').trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return errMsg('날짜를 선택해 주세요.');
-    var dd = parseYmd(date);
-    if (isNaN(dd.getTime()) || ymd(dd) !== date) return errMsg('날짜 형식이 올바르지 않습니다 (YYYY-MM-DD).');
-    var time = getF('f-time').trim();
-    if (time && !/^\d{2}:\d{2}$/.test(time)) return errMsg('시간은 HH:MM 형식으로 입력해 주세요.');
-    var store = getF('f-store').trim();
-
-    var payload = [];
-    for (var i = 0; i < form.items.length; i++){
-      var it = form.items[i];
-      var nm = String(it.name || '').trim();
-      var qty = Math.max(0, num(it.qty));
-      var unit = Math.max(0, num(it.unitPrice));
-      var disc = Math.max(0, num(it.discount));
-      var memo = String(it.note || '').trim();
-      var amt = rowAmount(it);
-      if (!nm){
-        if (qty === 0 && unit === 0 && amt === 0) continue;
-        return errMsg((i+1) + '번째 품목의 이름을 입력해 주세요.');
-      }
-      if (qty <= 0) return errMsg('"' + nm + '"의 수량을 1 이상으로 입력해 주세요.');
-      var listAmount = Math.round(unit * qty);
-      if (disc > listAmount) return errMsg('"' + nm + '"의 할인이 단가×수량보다 큽니다.');
-      var out = {
-        name: nm,
-        qty: qty,
-        unitPrice: unit,
-        listAmount: listAmount,
-        discounts: disc > 0 ? [{ label: memo || '할인', amount: disc }] : [],
-        amount: Math.round(amt)
-      };
-      if (memo && disc <= 0) out.note = memo;
-      if (it.tax) out.tax = it.tax;
-      if (it.category) out.category = it.category;
-      if (it.rawName && it.rawName !== nm) out.rawName = it.rawName;
-      payload.push(out);
+    if (!canShareFiles()){
+      var mail = document.getElementById('shMail');
+      if (mail) mail.classList.add('hi');
+      shareErr('이 브라우저에서는 사진과 함께 공유창을 열 수 없습니다. "메일 앱으로 보내기"를 눌러 주세요.');
+      syncShareUI();
+      return;
     }
-    if (!payload.length) return errMsg('품목을 하나 이상 입력해 주세요.');
-    for (var k = 0; k < payload.length; k++){
-      if (payload[k].amount < 0) return errMsg('금액은 0원 이상이어야 합니다.');
-    }
-
-    var sumAmount = payload.reduce(function(a, it){ return a + it.amount; }, 0);
-    var ovEl = document.getElementById('f-override');
-    var ov = !!(ovEl && ovEl.checked);
-    var total = sumAmount;
-    if (ov){
-      var rawTotal = getF('f-total-input').trim();
-      if (rawTotal) total = Math.max(0, num(rawTotal));
-    }
-
-    var payMethod = getF('f-pay').trim();
-    var payRaw = getF('f-payamt').trim();
-    var payAmt = payRaw ? Math.max(0, num(payRaw)) : total;
-    var memoText = getF('f-note').trim();
-
-    var rec = form.orig ? clone(form.orig) : {};
-    rec.id = form.orig ? form.orig.id : uniqueId(date, time);
-    rec.date = date;
-    rec.time = time;
-    rec.store = store;
-    rec.items = payload;
-
-    var tax = null;
-    var origTotals = form.orig && form.orig.totals;
-    if (origTotals && origTotals.vat != null && total === num(origTotals.total) && payload.length === form.orig.items.length){
-      tax = { taxFree: origTotals.taxFree, taxable: origTotals.taxable, vat: origTotals.vat };
-    } else if (total === sumAmount){
-      tax = computeTax(payload, total);
-    }
-    rec.totals = {
-      itemCount: payload.length,
-      qtyTotal: payload.reduce(function(a, it){ return a + it.qty; }, 0),
-      total: total
-    };
-    if (tax) { rec.totals.taxFree = tax.taxFree; rec.totals.taxable = tax.taxable; rec.totals.vat = tax.vat; }
-
-    if (payMethod === form.payOriginal){
-      if (!form.orig) rec.payments = [];
-      else if (rec.payments.length === 1 &&
-               (num(rec.payments[0].amount) === num(form.orig.totals.total)) &&
-               (!payRaw || num(payRaw) === num(form.orig.totals.total))){
-        /* 결제금액이 예전 합계와 같았으면 새 합계에 맞춰 준다 */
-        rec.payments[0].amount = total;
-      }
-    } else if (!payMethod){
-      rec.payments = [];
-    } else {
-      rec.payments = [{ method: payMethod, amount: payAmt }];
-    }
-
-    if (memoText) rec.note = memoText;
-    else if (rec.note) delete rec.note;
-
-    var idx = -1;
-    for (var j = 0; j < DATA.receipts.length; j++) if (DATA.receipts[j].id === rec.id) idx = j;
-    if (idx >= 0) DATA.receipts[idx] = rec; else DATA.receipts.push(rec);
-
-    usedSaved = true;
-    persist();
-    var d2 = parseYmd(rec.date);
-    state.y = d2.getFullYear(); state.m = d2.getMonth() + 1; state.sel = rec.date;
-    showModal(false);
-    refresh();
-    toast((form.mode === 'edit' ? '수정했습니다' : '추가했습니다') + ' · ' + longDate(rec.date) + ' ' + won(rec.totals.total));
-    return true;
-  }
-
-  function deleteReceipt(id){
-    var r = null;
-    for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) r = DATA.receipts[i];
-    if (!r) return false;
-    var msg = '이 영수증을 삭제할까요?\n' + longDate(r.date) + ' ' + (r.time || '시간 미상') + ' · ' + (r.store || DATA.storeLabel) + ' · ' + won(r.totals.total);
-    if (!window.confirm(msg)) return false;
-    DATA.receipts = DATA.receipts.filter(function(x){ return x.id !== id; });
-    usedSaved = true;
-    persist();
-    rebuild();
-    if (form.id === id) { form.id = null; showModal(false); }
-    renderAll();
-    toast('영수증을 삭제했습니다');
-    return true;
-  }
-
-  /* =========================================================
-     JSON export / import / reset
-     ========================================================= */
-  function exportJSON(){
-    var text = JSON.stringify(DATA, null, 2);
-    var name = 'mart-receipts-' + ymd(new Date()) + '.json';
+    var payload = { title: '마트 영수증', text: '대시보드 업데이트용 마트 영수증', files: shareFiles };
     try {
-      var blob = new Blob([text], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = name;
-      if (document.body && document.body.appendChild) document.body.appendChild(a);
-      if (a.click) a.click();
-      if (document.body && document.body.removeChild) document.body.removeChild(a);
-      later(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 0);
-      toast('JSON을 내려받았습니다 · ' + name);
-      return true;
+      navigator.share(payload).then(function(){
+        toast('공유 창을 닫았습니다 · 카톡이나 메일에서 전송을 마쳐 주세요');
+      }).catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        shareErr('공유를 열지 못했습니다. "메일 앱으로 보내기"를 이용해 주세요.');
+        syncShareUI();
+      });
     } catch(e){
-      try {
-        if (window.open){
-          var w = window.open('', '_blank');
-          if (w && w.document){ w.document.write('<pre>' + esc(text) + '</pre>'); w.document.close(); }
-        }
-      } catch(e2){}
-      toast('내보내기에 실패했습니다. 브라우저 다운로드 설정을 확인해 주세요.');
-      return false;
+      shareErr('공유를 열지 못했습니다. "메일 앱으로 보내기"를 이용해 주세요.');
     }
   }
 
-  function applyImport(text){
-    var next;
+  function mailShare(){
+    var url = 'mailto:?subject=' +
+      encodeURIComponent('[마트영수증] 새 영수증') + '&body=' +
+      encodeURIComponent('영수증 사진을 첨부해 주세요.');
+    shareErr('');
     try {
-      var p = JSON.parse(text);
-      if (!p || !p.receipts || p.receipts.length === undefined) throw new Error('receipts 배열이 없습니다');
-      next = normalizeData(p);
-      for (var i = 0; i < next.receipts.length; i++){
-        var r = next.receipts[i];
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error((i+1) + '번째 영수증의 날짜가 올바르지 않습니다');
-        if (!r.items.length) throw new Error((i+1) + '번째 영수증에 품목이 없습니다');
-      }
-    } catch(err){
-      toast('가져오기 실패 — ' + (err && err.message ? err.message : 'JSON 형식 오류'));
-      return false;
+      window.location.href = url;
+      toast(shareFiles.length
+        ? '메일 앱을 엽니다 · 사진 ' + shareFiles.length + '장을 첨부해 주세요'
+        : '메일 앱을 엽니다 · 영수증 사진을 첨부해 주세요');
+    } catch(e){
+      shareErr('메일 앱을 열지 못했습니다. 사용하는 메일 앱을 확인해 주세요.');
     }
-    if (!next.receipts.length){
-      toast('가져오기 실패 — 영수증이 하나도 없습니다');
-      return false;
-    }
-    if (!window.confirm('지금 대시보드의 영수증 ' + DATA.receipts.length + '장을 이 파일의 ' + next.receipts.length + '장으로 바꿀까요?')) return false;
-    DATA = next;
-    usedSaved = true;
-    persist();
-    rebuild();
-    if (R.length){
-      var last = R[R.length - 1];
-      var d = parseYmd(last.date);
-      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
-    }
-    renderAll();
-    toast('영수증 ' + next.receipts.length + '장을 불러왔습니다');
-    return true;
-  }
-
-  function resetAll(){
-    var n = (EMBEDDED.receipts || []).length;
-    if (!window.confirm('처음 받은 상태(영수증 ' + n + '장)로 되돌릴까요?\n이 브라우저에 저장한 추가·수정 내용은 사라집니다.')) return false;
-    if (LS){ try { LS.removeItem(STORE_KEY); } catch(e){} }
-    DATA = normalizeData(EMBEDDED);
-    usedSaved = false;
-    storageOk = true;
-    rebuild();
-    if (R.length){
-      var last = R[R.length - 1];
-      var d = parseYmd(last.date);
-      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
-    } else {
-      state.sel = null;
-    }
-    renderAll();
-    toast('초기 데이터로 되돌렸습니다');
-    return true;
   }
 
   /* =========================================================
@@ -1966,47 +1653,43 @@
     renderCmp();
   });
 
-  document.getElementById('f-items').addEventListener('input', function(e){
-    var t = e.target || {};
-    var ds = t.dataset || {};
-    var i = parseInt(ds.i, 10);
-    var f = ds.f;
-    if (!f || isNaN(i) || !form.items[i]) return;
-    var it = form.items[i];
-    if (f === 'name' || f === 'note'){
-      it[f] = String(t.value == null ? '' : t.value);
-    } else {
-      it[f] = Math.max(0, num(t.value));
-      if (f === 'qty' || f === 'unitPrice' || f === 'discount') it.fixedAmount = null;
-    }
-    var cell = document.getElementById('f-amt-' + i);
-    if (cell) cell.textContent = won(rowAmount(it));
-    syncTotals();
+  document.getElementById('shFile').addEventListener('change', function(e){
+    pickFiles(e.target && e.target.files);
   });
 
-  document.getElementById('f-override').addEventListener('change', function(e){
-    var on = !!(e.target && e.target.checked);
-    var wrap = document.getElementById('f-override-wrap');
-    if (wrap) wrap.hidden = !on;
-    if (on && !getF('f-total-input').trim()) setF('f-total-input', formSum());
-    syncTotals();
-  });
-
-  document.getElementById('f-total-input').addEventListener('input', syncTotals);
-
-  document.getElementById('importFile').addEventListener('change', function(e){
-    var t = e.target;
-    var f = t && t.files && t.files[0];
-    if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function(ev){ applyImport(ev.target.result); };
-    rd.readAsText(f);
-    try { t.value = ''; } catch(err){}
-  });
+  (function bindDrop(){
+    var drop = document.getElementById('shDrop');
+    if (!drop || !drop.addEventListener) return;
+    ['dragenter', 'dragover'].forEach(function(t){
+      drop.addEventListener(t, function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        drop.classList.add('drag');
+      });
+    });
+    ['dragleave'].forEach(function(t){
+      drop.addEventListener(t, function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        drop.classList.remove('drag');
+      });
+    });
+    drop.addEventListener('drop', function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      drop.classList.remove('drag');
+      var dt = e && e.dataTransfer;
+      if (!dt || !dt.files || !dt.files.length) return;
+      var inp = document.getElementById('shFile');
+      try {
+        var bag = new DataTransfer();
+        Array.prototype.slice.call(dt.files).forEach(function(f){ bag.items.add(f); });
+        inp.files = bag.files;
+      } catch(err){}
+      pickFiles(dt.files);
+    });
+  })();
 
   document.addEventListener('keydown', function(e){
-    var m = document.getElementById('modal');
-    if (e && e.key === 'Escape' && m && !m.hidden) showModal(false);
+    var m = document.getElementById('shareModal');
+    if (e && e.key === 'Escape' && m && !m.hidden) showShareModal(false);
   });
 
   document.addEventListener('click', function(e){
@@ -2015,37 +1698,18 @@
     var el = (t.dataset && t.dataset.act) ? t : (t.closest ? t.closest('[data-act]') : null);
     if (!el || !el.dataset) return;
     var act = el.dataset.act;
-    if (act === 'add'){ openAdd(state.sel || null); return; }
-    if (act === 'add-day'){ openAdd(state.sel || null); return; }
-    if (act === 'edit'){ openEdit(el.dataset.rid); return; }
-    if (act === 'del'){ deleteReceipt(el.dataset.rid || form.id); return; }
-    if (act === 'cancel'){ showModal(false); return; }
-    if (act === 'save'){ submitForm(); return; }
-    if (act === 'export'){ exportJSON(); return; }
-    if (act === 'import'){
-      var fi = document.getElementById('importFile');
-      if (fi && fi.click) fi.click();
-      return;
-    }
-    if (act === 'reset'){ resetAll(); return; }
-    if (act === 'add-item'){ form.items.push(blankItem()); renderRows(); syncTotals(); return; }
-    if (act === 'del-item'){
-      var di = parseInt(el.dataset.i, 10);
-      if (isNaN(di)) return;
-      form.items.splice(di, 1);
-      if (!form.items.length) form.items = [blankItem()];
-      renderRows(); syncTotals();
-      return;
-    }
+    if (act === 'share'){ openShare(); return; }
+    if (act === 'share-close'){ closeShare(); return; }
+    if (act === 'share-send'){ sendShare(); return; }
+    if (act === 'share-mail'){ mailShare(); return; }
+    if (act === 'share-clear'){ clearShare(); return; }
   });
 
   /* =========================================================
      init
      ========================================================= */
   (function init(){
-    var saved = readSaved();
-    if (saved){ DATA = saved; usedSaved = true; }
-    else { DATA = normalizeData(EMBEDDED); usedSaved = false; }
+    DATA = normalizeData(EMBEDDED);
     rebuild();
     if (R.length){
       var last = R[R.length - 1];
