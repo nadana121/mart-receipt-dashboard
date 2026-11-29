@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f8b6d">
+<title>마트 영수증 달력 · 지출 대시보드</title>
+<style>
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 70% at 100% 0%, #eaf6f0 0%, #f7f9f6 40%, #f4f5f3 100%) fixed;
+    color:#1f2a26;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body.modal-open{overflow:hidden}
+  .wrap{max-width:1060px;margin:0 auto;padding:22px 16px 44px}
+  .num,.v,.amt,b,.pay-row b{font-variant-numeric:tabular-nums}
+
+  /* ---------- header ---------- */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  h1{font-size:22px;margin:0 0 5px;letter-spacing:-.02em;font-weight:800}
+  .sub{margin:0;font-size:13px;color:#5b6b64}
+  .top-file{font-size:11.5px;color:#93a09a}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#eef3ef;border-radius:5px;padding:1.5px 6px;font-size:11px;color:#4a5a52}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+  .btn{font:inherit;font-size:12.5px;font-weight:700;color:#41524a;background:#fff;border:1px solid #dfe8e2;border-radius:11px;padding:8px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.15s;-webkit-appearance:none;appearance:none;box-shadow:0 1px 2px rgba(25,45,35,.04);white-space:nowrap}
+  .btn:hover{background:#f4faf7;border-color:#bfdccd;color:#0f8b6d}
+  .btn:active{transform:scale(.98)}
+  .btn:focus-visible{outline:2px solid #0f8b6d;outline-offset:2px}
+  .btn.primary{background:linear-gradient(140deg,#119478,#0c6f59);border-color:#0c6f59;color:#fff;box-shadow:0 6px 16px rgba(15,139,109,.24)}
+  .btn.primary:hover{background:linear-gradient(140deg,#12a184,#0b7b62);border-color:#0b7b62;color:#fff}
+  .btn.ghost{background:transparent;border-color:transparent;color:#6d7c74;box-shadow:none}
+  .btn.ghost:hover{background:#f1f6f3;border-color:transparent;color:#1f2a26}
+  .btn.danger{color:#b8452f;border-color:#f0d9d4}
+  .btn.danger:hover{background:#fdf3f1;border-color:#e8bdb4;color:#a83a2d}
+  .btn.mini{font-size:11.5px;padding:4px 9px;border-radius:9px;box-shadow:none}
+  .spacer{flex:1 1 auto}
+  .fileinput{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;border:0;padding:0}
+  .save-state{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#93a09a;white-space:nowrap}
+  .save-state i{width:6px;height:6px;border-radius:50%;background:#3bc08e;display:inline-block;flex:0 0 auto}
+  .save-state.off{color:#b8853a}
+  .save-state.off i{background:#d9a13c}
+
+  /* ---------- summary ---------- */
+  .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .scard{background:#fff;border:1px solid #e7ece7;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(25,45,35,.04),0 8px 20px rgba(25,45,35,.045)}
+  .scard .k{font-size:12px;color:#6d7c74;letter-spacing:-.01em}
+  .scard .v{font-size:23px;font-weight:800;letter-spacing:-.025em;margin-top:5px;white-space:nowrap}
+  .scard .v small{font-size:12.5px;font-weight:700;color:#5b6b64;margin-left:1px}
+  .scard .m{font-size:11.5px;color:#93a09a;margin-top:4px}
+  .scard.acc{background:linear-gradient(140deg,#119478,#0c6f59);border-color:#0c6f59;box-shadow:0 8px 22px rgba(15,139,109,.24)}
+  .scard.acc .k{color:#c6eee0}
+  .scard.acc .m{color:#aee3d2}
+  .scard.acc .v{color:#fff}
+  .scard.acc .v small{color:#cdf1e5}
+
+  /* ---------- layout ---------- */
+  .card{background:#fff;border:1px solid #e7ece7;border-radius:18px;box-shadow:0 1px 2px rgba(25,45,35,.04),0 10px 26px rgba(25,45,35,.05)}
+  .main{display:grid;grid-template-columns:1.02fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+
+  /* ---------- calendar ---------- */
+  .cal{padding:14px 14px 12px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cal-title{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .navbtn{width:34px;height:34px;border-radius:10px;border:1px solid #e3e9e4;background:#fbfcfb;font-size:17px;line-height:1;color:#40524a;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;-webkit-appearance:none;appearance:none}
+  .navbtn:hover{background:#eff7f2;border-color:#c8e2d6;color:#0f8b6d}
+  .navbtn:active{transform:scale(.96)}
+  .cal-actions{display:flex;gap:6px;margin:9px 0 8px;flex-wrap:wrap}
+  .chip{font:inherit;font-size:11.5px;color:#0f8b6d;background:#eff8f4;border:1px solid #d6ebe2;border-radius:999px;padding:4px 10px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none}
+  .chip:hover{background:#e5f5ee;border-color:#b9dfd0}
+  .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:2px 0 6px;font-size:11px;color:#93a09a;text-align:center;font-weight:600}
+  .weekdays .sun{color:#cf7a68}
+  .weekdays .sat{color:#6f93c4}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .day{position:relative;min-height:60px;border-radius:12px;border:1px solid transparent;background:#fafbfa;padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:inherit;color:#93a09a;text-align:left;cursor:default;-webkit-appearance:none;appearance:none;outline-offset:2px}
+  .day.blank{background:transparent;min-height:60px}
+  .day .num{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .day.sun .num{color:#cf7a68}
+  .day.sat .num{color:#6f93c4}
+  .day .amt{font-size:10.5px;font-weight:800;color:#0f8b6d;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+  .day .amt.mini{display:none}
+  .day.has{background:#fff;border-color:#dcebe4;box-shadow:0 1px 2px rgba(15,139,109,.07);color:#1f2a26;cursor:pointer;transition:.15s}
+  .day.has:hover{border-color:#9fd3c1;background:#fbfffd;transform:translateY(-1px)}
+  .day:focus-visible,.navbtn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid #0f8b6d;outline-offset:2px}
+  .day.has .num{color:#1f2a26}
+  .day.sel,.day.sel:hover{background:linear-gradient(150deg,#12876a,#0c6b55);border-color:#0c6b55;box-shadow:0 7px 18px rgba(15,139,109,.3);transform:none}
+  .day.sel .num{color:#fff}
+  .day.sel .amt{color:#d3f4e9}
+  .day.sel.sun .num,.day.sel.sat .num{color:#fff}
+  .day.today::after{content:"";position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:#eaa63c}
+  .day.sel.today::after{background:#ffd88a}
+  .cal-foot{margin-top:11px;padding-top:10px;border-top:1px dashed #e8eee9;font-size:11.5px;color:#6d7c74;line-height:1.6}
+  .cal-foot b{color:#1f2a26;font-weight:700}
+
+  /* ---------- detail ---------- */
+  .detail{padding:16px 16px 14px;position:relative}
+  .d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:11px;border-bottom:1px dashed #e8eee9;margin-bottom:12px}
+  .d-date{font-size:17.5px;font-weight:800;letter-spacing:-.025em}
+  .d-date i{font-style:normal;font-size:12px;font-weight:600;color:#93a09a;margin-left:4px}
+  .d-sub{font-size:11.5px;color:#93a09a;margin-top:2px}
+  .d-total{text-align:right}
+  .d-total b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .d-total span{font-size:11px;color:#93a09a}
+  .rc + .rc{margin-top:16px;padding-top:14px;border-top:1px dashed #e8eee9}
+  .rc-head{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#93a09a;margin-bottom:6px;flex-wrap:wrap}
+  .rc-head b{font-size:12.5px;color:#41524a;font-weight:800}
+  .rc-head .dot{width:3px;height:3px;border-radius:50%;background:#c6d0ca;flex:0 0 auto}
+  .rc-actions{margin-left:auto;display:inline-flex;gap:5px}
+  table.items{width:100%;border-collapse:collapse;font-size:13px}
+  table.items th{font-weight:600;color:#93a09a;font-size:11px;text-align:left;padding:0 0 6px;border-bottom:1px solid #eef3ef;letter-spacing:-.01em}
+  table.items th.r,table.items td.r{text-align:right}
+  table.items td{padding:8px 0;border-bottom:1px solid #f3f6f3;vertical-align:top;letter-spacing:-.01em}
+  table.items tr:last-child td{border-bottom:0}
+  .it-name{font-weight:700;display:block;line-height:1.35}
+  .tag{display:inline-block;font-size:9.5px;font-weight:600;padding:1px 5.5px;border-radius:999px;background:#f1f6f3;color:#7c8a82;margin-left:5px;vertical-align:1.5px;letter-spacing:0}
+  .it-raw{display:block;font-size:10px;color:#b3bdb7;margin-top:1px;letter-spacing:0}
+  .it-memo{display:block;font-size:10.5px;color:#8b978f;margin-top:1px;letter-spacing:0}
+  .it-disc{display:block;font-size:10.5px;color:#cf7a68;margin-top:2px}
+  .it-amt{font-weight:700;white-space:nowrap}
+  .it-unit{color:#6d7c74;font-size:12px;white-space:nowrap}
+  .totals{margin-top:11px;padding-top:10px;border-top:1px dashed #e8eee9;display:grid;gap:3px;font-size:12.5px}
+  .tot-row{display:flex;justify-content:space-between;color:#6d7c74}
+  .tot-row span:last-child{font-variant-numeric:tabular-nums}
+  .tot-row.minus span:last-child{color:#cf7a68}
+  .tot-row.big{font-size:16.5px;font-weight:800;color:#1f2a26;margin-top:5px;padding-top:8px;border-top:1px solid #eef3ef;letter-spacing:-.02em}
+  .tot-row.warn{font-size:11px;color:#b8853a}
+  .pay{margin-top:12px;background:#fafcfb;border:1px solid #edf3ee;border-radius:12px;padding:10px 12px}
+  .pay-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;padding:3px 0;color:#41524a}
+  .pay-row i{font-style:normal;display:block;font-size:10.5px;color:#a3aea8;margin-top:1px}
+  .pay-row b{font-weight:700;white-space:nowrap}
+  .pay-row.minus b{color:#cf7a68}
+  .pay-row.net{border-top:1px dashed #e4ece6;margin-top:5px;padding-top:6px;font-weight:700;color:#1f2a26}
+  .rc-note{margin-top:10px;font-size:11.5px;color:#6d7c74;background:#f8fbf9;border:1px solid #edf3ee;border-radius:10px;padding:7px 10px;line-height:1.55}
+  .meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:10.5px;color:#a3aea8}
+  .meta span{display:inline-flex;align-items:center;gap:4px}
+  .empty{padding:30px 18px;text-align:center;color:#93a09a;font-size:13px;background:#fafcfa;border:1px dashed #e2ebe4;border-radius:14px;line-height:1.7}
+  .empty b{color:#41524a}
+  .empty .em{display:block;font-size:22px;margin-bottom:6px}
+
+  /* ---------- compare ---------- */
+  .cmp{padding:16px}
+  .cmp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  h2{font-size:16px;margin:0 0 3px;letter-spacing:-.02em;font-weight:800}
+  .seg{display:inline-flex;background:#f1f5f1;border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:12px;color:#6d7c74;padding:5px 11px;border-radius:8px;cursor:pointer;font-weight:600;transition:.15s;-webkit-appearance:none;appearance:none}
+  .seg button.on{background:#fff;color:#0f8b6d;font-weight:800;box-shadow:0 1px 3px rgba(20,40,32,.12)}
+  .cmp-note{font-size:11.5px;color:#6d7c74;background:#f7faf8;border:1px solid #ecf2ee;border-radius:11px;padding:9px 12px;margin:8px 0 12px;line-height:1.6}
+  .cmp-note b{color:#1f2a26}
+  .cmp-stats{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 12px}
+  .cmp-stats div{display:flex;flex-direction:column;gap:1px}
+  .cmp-stats span{font-size:10.5px;color:#93a09a}
+  .cmp-stats b{font-size:15px;font-weight:800;letter-spacing:-.02em;color:#1f2a26}
+  .cmp-grid{display:grid;gap:7px}
+  .cmp-row{display:grid;grid-template-columns:minmax(140px,1.55fr) 1fr 1fr 100px 92px;gap:10px;align-items:center;padding:11px 13px;border:1px solid #eaf0ea;border-radius:12px;background:#fff}
+  .cmp-row.hdr{background:transparent;border:0;padding:0 13px;font-size:10.5px;color:#93a09a;font-weight:600}
+  .cmp-name .nm{font-weight:700;font-size:13px;letter-spacing:-.01em}
+  .cmp-name .cnt{display:block;font-size:10.5px;color:#93a09a;margin-top:1px}
+  .cmp-cell{font-size:12.5px;line-height:1.35}
+  .cmp-cell b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cmp-cell i{font-style:normal;display:block;font-size:10px;color:#a3aea8;margin-top:1px}
+  .cmp-cell .lbl{display:none;font-size:10px;color:#a3aea8;margin-right:4px}
+  .cmp-delta{text-align:right;font-variant-numeric:tabular-nums}
+  .cmp-delta b{display:block;font-size:13px;font-weight:800;white-space:nowrap}
+  .cmp-delta span{font-size:11.5px;font-weight:700}
+  .up{color:#d9483b}
+  .down{color:#2f6fd0}
+  .flat{color:#8b978f}
+  .cmp-spark{text-align:right;line-height:0}
+  .cmp-spark svg{display:inline-block}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:22px 12px;overflow:auto;background:rgba(16,30,25,.44);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .modal-back{position:absolute;inset:0;top:0;right:0;bottom:0;left:0}
+  .modal-card{position:relative;z-index:1;background:#fff;width:100%;max-width:780px;border-radius:18px;border:1px solid #e3ebe6;box-shadow:0 26px 64px rgba(10,28,20,.3);display:flex;flex-direction:column;max-height:calc(100vh - 44px);margin:auto}
+  .m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid #eef3ef}
+  .m-title{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
+  .m-sub{font-size:11.5px;color:#93a09a;margin-top:2px;line-height:1.5}
+  .iconbtn{border:0;background:transparent;font:inherit;font-size:16px;line-height:1;color:#a3aea8;cursor:pointer;border-radius:9px;padding:5px 7px;flex:0 0 auto}
+  .iconbtn:hover{background:#f2f6f3;color:#41524a}
+  .m-body{padding:14px 18px 16px;overflow:auto;flex:1 1 auto}
+  .m-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #eef3ef;background:#fbfcfb;border-radius:0 0 18px 18px}
+  .f-err{font-size:12px;color:#c04a3c;flex:1 1 130px;min-height:1em;line-height:1.45}
+  .m-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#6d7c74;font-weight:600;letter-spacing:-.01em}
+  label.f.wide{grid-column:1/-1}
+  label.f input{font:inherit;font-weight:600;font-size:13px;color:#1f2a26;background:#fbfcfb;border:1px solid #e2ebe5;border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+  label.f input:focus{outline:2px solid #b9e2d3;outline-offset:0;border-color:#8fd0b8;background:#fff}
+  .m-sec{margin:15px 0 12px}
+  .m-sec-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#93a09a;margin-bottom:6px}
+  .m-sec-head b{font-size:12.5px;color:#41524a;font-weight:800}
+  .rows{display:grid;gap:6px}
+  .ihead,.irow{display:grid;grid-template-columns:1.5fr 52px 88px 74px 1.1fr 84px 24px;gap:6px;align-items:center}
+  .ihead{font-size:10.5px;color:#a3aea8;padding:0 2px}
+  .irow input{font:inherit;font-weight:600;font-size:12.5px;color:#1f2a26;padding:7px 8px;border:1px solid #e6eee8;border-radius:9px;background:#fdfefd;width:100%;min-width:0}
+  .irow input:focus{outline:2px solid #cfeee1;outline-offset:0;border-color:#8fd0b8;background:#fff}
+  .irow .i-amt{font-size:12.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .i-del{border:0;background:transparent;color:#b9c4be;font-size:15px;line-height:1;cursor:pointer;border-radius:8px;padding:3px 4px}
+  .i-del:hover{background:#fdf1ef;color:#c04a3c}
+  .addrow{margin-top:7px;font:inherit;font-size:12px;font-weight:700;color:#0f8b6d;background:#f2faf6;border:1px dashed #bfe0d1;border-radius:10px;padding:7px 12px;cursor:pointer;width:100%}
+  .addrow:hover{background:#e9f7f0;border-color:#a5d6c1}
+  .f-total{margin-top:13px;background:#f8fbf9;border:1px solid #e9f1eb;border-radius:12px;padding:11px 13px;display:grid;gap:6px}
+  .ft-line{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#5b6b64}
+  .ft-line b{font-variant-numeric:tabular-nums;font-size:13px}
+  .ft-line.big{font-size:14.5px;color:#1f2a26;font-weight:800;padding-top:6px;border-top:1px dashed #dfeae3}
+  .ft-line.big b{font-size:17px;font-weight:800}
+  .ft-hint{font-size:11px;color:#b8853a;line-height:1.5}
+  .ft-hint:empty{display:none}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#6d7c74;font-weight:600;cursor:pointer;margin-top:2px}
+  .chk input{width:14px;height:14px;accent-color:#0f8b6d}
+  .f-total label.f{margin-top:4px}
+  .pay-hint{font-size:11px;color:#a3aea8;grid-column:1/-1;margin-top:-2px}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:80;background:#183a2e;color:#eafaf3;font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(10,28,20,.32);opacity:0;pointer-events:none;transition:.22s;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- footer ---------- */
+  .foot{margin-top:16px;font-size:11px;color:#a3aea8;line-height:1.8;padding:0 4px}
+  .foot b{color:#6d7c74;font-weight:700}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .main{grid-template-columns:1fr}
+    .sum{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 36px}
+    h1{font-size:19px}
+    .sub{font-size:12px}
+    .top-file{display:none}
+    .toolbar .btn{font-size:12px;padding:7px 11px}
+    .save-state{font-size:11px;flex:1 1 100%;order:9}
+    .sum{gap:9px}
+    .scard{padding:12px 13px;border-radius:14px}
+    .scard .v{font-size:19px}
+    .scard .k{font-size:11px}
+    .scard .m{font-size:10.5px}
+    .cal{padding:12px 10px 10px}
+    .cal-grid,.weekdays{gap:4px}
+    .day{min-height:52px;border-radius:10px;padding:5px 5px 6px}
+    .day.blank{min-height:52px}
+    .day .num{font-size:12px}
+    .day .amt{font-size:9.5px}
+    .day .amt.full{display:none}
+    .day .amt.mini{display:inline}
+    .detail{padding:14px 13px 12px}
+    .d-date{font-size:16px}
+    .d-total b{font-size:17px}
+    table.items{font-size:12.5px}
+    .it-unit{font-size:11.5px}
+    .cmp{padding:14px 13px}
+    .cmp-row{grid-template-columns:1fr 1fr;row-gap:8px;column-gap:10px;padding:11px 12px}
+    .cmp-row.hdr{display:none}
+    .cmp-name{grid-column:1/-1}
+    .cmp-cell .lbl{display:inline}
+    .cmp-delta{text-align:left;display:flex;align-items:baseline;gap:6px}
+    .cmp-delta b{display:inline}
+    .cmp-spark{text-align:right}
+    .cmp-stats{gap:16px}
+    .modal{padding:10px 8px}
+    .modal-card{max-height:calc(100vh - 20px);border-radius:16px}
+    .m-head{padding:13px 14px 10px}
+    .m-body{padding:12px 14px 14px}
+    .m-foot{padding:10px 14px;border-radius:0 0 16px 16px}
+    .f-grid{grid-template-columns:1fr}
+    .ihead{display:none}
+    .irow{grid-template-columns:1fr 1fr;gap:5px;padding:8px;border:1px solid #eef4f0;border-radius:11px;background:#fcfdfc}
+    .irow .i-name{grid-column:1/-1}
+    .irow .i-amt{grid-column:1/2;text-align:left;padding-top:2px}
+    .m-actions .btn{padding:8px 12px}
+  }
+  @media (max-width:380px){
+    .day .amt{font-size:8.5px}
+    .scard .v{font-size:17px}
+  }
+  @media print{
+    body{background:#fff}
+    .seg,.chip,.navbtn,.toolbar,.rc-actions,.modal,.toast{display:none !important}
+    .card{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <noscript><p style="background:#fff5e5;border:1px solid #f0dcb8;border-radius:12px;padding:12px;font-size:13px;color:#7a5a1e">이 대시보드는 날짜 클릭·월 이동·영수증 입력에 자바스크립트를 사용합니다. 브라우저에서 자바스크립트를 허용한 뒤 다시 열어 주세요.</p></noscript>
+
+  <header class="top">
+    <div>
+      <h1>🧾 마트 영수증 달력</h1>
+      <p class="sub" id="topSub">불러오는 중…</p>
+    </div>
+    <div class="top-file">데이터 <code>mart-receipts.json</code></div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="영수증 관리">
+    <button class="btn primary" data-act="add" type="button">＋ 영수증 추가</button>
+    <button class="btn" data-act="export" type="button">JSON 내보내기</button>
+    <button class="btn" data-act="import" type="button">JSON 가져오기</button>
+    <button class="btn danger" data-act="reset" type="button">초기 데이터로 되돌리기</button>
+    <span class="spacer"></span>
+    <span class="save-state" id="saveState"><i></i>불러오는 중…</span>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" class="fileinput">
+
+  <section class="sum" id="summary" aria-label="요약"></section>
+
+  <section class="main">
+    <div class="card cal">
+      <div class="cal-head">
+        <button class="navbtn" id="prevBtn" aria-label="이전 달" type="button">‹</button>
+        <div class="cal-title" id="calTitle">2026년 11월</div>
+        <button class="navbtn" id="nextBtn" aria-label="다음 달" type="button">›</button>
+      </div>
+      <div class="cal-actions">
+        <button class="chip" id="latestBtn" type="button">최근 영수증으로</button>
+        <button class="chip" id="thisMonthBtn" type="button">이번 달</button>
+      </div>
+      <div class="weekdays" aria-hidden="true">
+        <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid" aria-label="날짜별 지출 달력"></div>
+      <div class="cal-foot" id="calFoot"></div>
+    </div>
+
+    <div class="card detail" id="detail" aria-live="polite"></div>
+  </section>
+
+  <section class="card cmp">
+    <div class="cmp-head">
+      <div>
+        <h2>동일 품목 가격 변동</h2>
+        <p class="sub" id="cmpSub">정규화 품목명 기준 · 2회 이상 구매한 품목 자동 집계</p>
+      </div>
+      <div class="seg" id="seg" role="tablist">
+        <button data-scope="month" class="on" role="tab" type="button">선택한 달</button>
+        <button data-scope="all" role="tab" type="button">전체 누적</button>
+      </div>
+    </div>
+    <div id="cmpHead"></div>
+    <div id="cmpBody"></div>
+  </section>
+
+  <footer class="foot">
+    <b>데이터 관리</b> — 위의 <b>＋ 영수증 추가</b>로 대시보드에서 바로 입력하고, 상세 화면의 <b>수정</b>·<b>삭제</b>로 고칠 수 있습니다.
+    변경 내용은 이 브라우저에 자동 저장되며(localStorage), <b>JSON 내보내기</b>로 <code>mart-receipts.json</code>과 같은 형식의 파일을 백업하거나 다른 기기에서 <b>JSON 가져오기</b>로 불러올 수 있습니다.
+    품목의 <code>name</code>(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.
+  </footer>
+</div>
+
+<!-- ---------- 영수증 입력/수정 모달 ---------- -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-act="cancel"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="m-head">
+      <div>
+        <div class="m-title" id="mTitle">영수증 추가</div>
+        <div class="m-sub" id="mSub">입력한 내용은 이 브라우저에 저장되고, JSON으로 내보낼 수 있습니다.</div>
+      </div>
+      <button class="iconbtn" data-act="cancel" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="m-body">
+      <div class="f-grid">
+        <label class="f"><span>날짜 *</span><input type="date" id="f-date"></label>
+        <label class="f"><span>시간 (선택)</span><input type="time" id="f-time"></label>
+        <label class="f wide"><span>매장</span><input type="text" id="f-store" list="storeList" placeholder="예: 코스트코코리아 천안점"></label>
+        <datalist id="storeList"></datalist>
+      </div>
+
+      <div class="m-sec">
+        <div class="m-sec-head"><b>품목</b><span id="f-count">0개 품목</span></div>
+        <div class="rows" id="f-items"></div>
+        <button class="addrow" data-act="add-item" type="button">＋ 품목 추가</button>
+      </div>
+
+      <div class="f-grid">
+        <label class="f"><span>결제 수단 (선택)</span><input type="text" id="f-pay" placeholder="예: 카드 · 현금 · 상품권"></label>
+        <label class="f"><span>결제 금액 (선택)</span><input type="number" id="f-payamt" min="0" step="1" inputmode="numeric" placeholder="비우면 합계와 같게"></label>
+        <div class="pay-hint" id="f-payhint"></div>
+      </div>
+
+      <div class="f-total">
+        <div class="ft-line"><span>품목 합계</span><b id="f-sum">0원</b></div>
+        <label class="chk"><input type="checkbox" id="f-override"> 합계 직접 입력</label>
+        <label class="f" id="f-override-wrap" hidden><span>합계 금액</span><input type="number" id="f-total-input" min="0" step="1" inputmode="numeric"></label>
+        <div class="ft-hint" id="f-diff"></div>
+        <div class="ft-line big"><span>합계</span><b id="f-total">0원</b></div>
+        <label class="f"><span>비고 (선택)</span><input type="text" id="f-note" placeholder="예: 쿠폰할인 52,500원 반영"></label>
+      </div>
+    </div>
+
+    <div class="m-foot">
+      <div class="f-err" id="f-err"></div>
+      <div class="m-actions">
+        <button class="btn danger" data-act="del" id="f-del" type="button" hidden>삭제</button>
+        <button class="btn" data-act="cancel" type="button">취소</button>
+        <button class="btn primary" data-act="save" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="mart-data" type="application/json">
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-11-29",
+  "currency": "KRW",
+  "storeLabel": "코스트코 · 트레이더스 · 이마트",
+  "storeNote": "코스트코 영수증은 상호가 '코스트코코리아 천안점'으로 표기됨. 2026년 11월 두 건은 상호 표기가 없어 품목 접두어 'TS'와 신세계포인트 적립으로 트레이더스 계열 매장 거래로 확인.",
+  "howToAdd": "대시보드 상단의 '영수증 추가' 버튼으로 바로 추가·수정·삭제할 수 있습니다(이 브라우저에 자동 저장). 이 JSON은 최초 데이터이며, 대시보드의 'JSON 내보내기'로 같은 형식으로 내려받아 백업하거나 다른 기기에서 'JSON 가져오기'로 불러올 수 있습니다. name(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.",
+  "receipts": [
+    {
+      "id": "20260828-1915-costco-cheonan",
+      "date": "2026-08-28",
+      "time": "19:15",
+      "store": "코스트코코리아 천안점",
+      "items": [
+        {
+          "name": "SIDIZ 베이직의자",
+          "category": "가구",
+          "unitPrice": 199900,
+          "qty": 1,
+          "listAmount": 199900,
+          "discounts": [
+            {
+              "label": "IRC 할인",
+              "amount": 36000
+            }
+          ],
+          "amount": 163900
+        },
+        {
+          "name": "락토프리소화우유",
+          "category": "유제품",
+          "unitPrice": 5590,
+          "qty": 2,
+          "listAmount": 11180,
+          "discounts": [],
+          "amount": 11180
+        },
+        {
+          "name": "애슐리치즈피자",
+          "category": "냉동식품",
+          "unitPrice": 19990,
+          "qty": 1,
+          "listAmount": 19990,
+          "discounts": [
+            {
+              "label": "IRC 할인",
+              "amount": 3000
+            }
+          ],
+          "amount": 16990
+        },
+        {
+          "name": "동원 고추참치",
+          "category": "가공식품",
+          "unitPrice": 21490,
+          "qty": 1,
+          "listAmount": 21490,
+          "discounts": [
+            {
+              "label": "할인",
+              "amount": 4500
+            }
+          ],
+          "amount": 16990
+        },
+        {
+          "name": "헬리코박터 윌",
+          "category": "유제품",
+          "unitPrice": 12990,
+          "qty": 1,
+          "listAmount": 12990,
+          "discounts": [],
+          "amount": 12990
+        },
+        {
+          "name": "JN 남성양말 7PR",
+          "category": "생활",
+          "unitPrice": 13990,
+          "qty": 1,
+          "listAmount": 13990,
+          "discounts": [],
+          "amount": 13990
+        },
+        {
+          "name": "본마망무화과잼",
+          "category": "가공식품",
+          "unitPrice": 9490,
+          "qty": 1,
+          "listAmount": 9490,
+          "discounts": [],
+          "amount": 9490
+        },
+        {
+          "name": "마녀공장오일2",
+          "category": "뷰티",
+          "unitPrice": 24990,
+          "qty": 1,
+          "listAmount": 24990,
+          "discounts": [],
+          "amount": 24990
+        },
+        {
+          "name": "스팸클래식",
+          "category": "가공식품",
+          "unitPrice": 29990,
+          "qty": 1,
+          "listAmount": 29990,
+          "discounts": [
+            {
+              "label": "할인",
+              "amount": 6000
+            }
+          ],
+          "amount": 23990
+        },
+        {
+          "name": "계란30EA 1700G",
+          "category": "신선",
+          "unitPrice": 3390,
+          "qty": 3,
+          "listAmount": 10170,
+          "discounts": [],
+          "amount": 10170
+        },
+        {
+          "name": "충무김밥",
+          "category": "델리",
+          "unitPrice": 13990,
+          "qty": 1,
+          "listAmount": 13990,
+          "discounts": [],
+          "amount": 13990
+        },
+        {
+          "name": "생만두고기미나리",
+          "category": "냉동식품",
+          "unitPrice": 15990,
+          "qty": 1,
+          "listAmount": 15990,
+          "discounts": [
+            {
+              "label": "IRC 할인",
+              "amount": 3000
+            }
+          ],
+          "amount": 12990
+        },
+        {
+          "name": "초밥세트32P",
+          "category": "델리",
+          "unitPrice": 29990,
+          "qty": 1,
+          "listAmount": 29990,
+          "discounts": [],
+          "amount": 29990
+        },
+        {
+          "name": "미국냉장꽃갈비살",
+          "category": "축산",
+          "unitPrice": 141260,
+          "qty": 1,
+          "listAmount": 141260,
+          "discounts": [],
+          "amount": 141260
+        },
+        {
+          "name": "캐나다돈육삼겹살",
+          "category": "축산",
+          "unitPrice": 47390,
+          "qty": 1,
+          "listAmount": 47390,
+          "discounts": [],
+          "amount": 47390
+        }
+      ],
+      "totals": {
+        "itemCount": 15,
+        "qtyTotal": 18,
+        "total": 550300,
+        "couponDiscount": 52500
+      },
+      "payments": [
+        {
+          "method": "카드",
+          "amount": 550300
+        }
+      ],
+      "note": "쿠폰할인 52,500원 반영된 금액"
+    },
+    {
+      "id": "20260919-costco-cheonan",
+      "date": "2026-09-19",
+      "time": "",
+      "store": "코스트코코리아 천안점",
+      "items": [
+        {
+          "name": "대구농산병아리콩",
+          "category": "가공식품",
+          "unitPrice": 11990,
+          "qty": 3,
+          "listAmount": 35970,
+          "discounts": [],
+          "amount": 35970
+        },
+        {
+          "name": "미국냉장척아이롤",
+          "category": "축산",
+          "unitPrice": 69770,
+          "qty": 1,
+          "listAmount": 69770,
+          "discounts": [],
+          "amount": 69770
+        },
+        {
+          "name": "파채 500G",
+          "category": "채소",
+          "unitPrice": 4590,
+          "qty": 1,
+          "listAmount": 4590,
+          "discounts": [],
+          "amount": 4590
+        },
+        {
+          "name": "국산돈항정진공팩",
+          "category": "축산",
+          "unitPrice": 49660,
+          "qty": 1,
+          "listAmount": 49660,
+          "discounts": [],
+          "amount": 49660
+        }
+      ],
+      "totals": {
+        "itemCount": 4,
+        "qtyTotal": 6,
+        "total": 159990
+      },
+      "payments": []
+    },
+    {
+      "id": "20261010-costco-cheonan",
+      "date": "2026-10-10",
+      "time": "",
+      "store": "코스트코코리아 천안점",
+      "items": [
+        {
+          "name": "초밥세트32P",
+          "category": "델리",
+          "unitPrice": 29990,
+          "qty": 1,
+          "listAmount": 29990,
+          "discounts": [],
+          "amount": 29990
+        },
+        {
+          "name": "뼈없는오리주물럭",
+          "category": "축산",
+          "unitPrice": 33240,
+          "qty": 1,
+          "listAmount": 33240,
+          "discounts": [],
+          "amount": 33240
+        },
+        {
+          "name": "소바바양념순살",
+          "category": "축산",
+          "unitPrice": 18990,
+          "qty": 1,
+          "listAmount": 18990,
+          "discounts": [
+            {
+              "label": "IRC 할인",
+              "amount": 3000
+            }
+          ],
+          "amount": 15990
+        }
+      ],
+      "totals": {
+        "itemCount": 3,
+        "qtyTotal": 3,
+        "total": 79220
+      },
+      "payments": []
+    },
+    {
+      "id": "20261017-1849-costco-cheonan",
+      "date": "2026-10-17",
+      "time": "18:49",
+      "store": "코스트코코리아 천안점",
+      "items": [
+        {
+          "name": "프라이드치킨",
+          "category": "델리",
+          "unitPrice": 17970,
+          "qty": 1,
+          "listAmount": 17970,
+          "discounts": [],
+          "amount": 17970
+        }
+      ],
+      "totals": {
+        "itemCount": 1,
+        "qtyTotal": 1,
+        "total": 17970
+      },
+      "payments": [
+        {
+          "method": "카드",
+          "amount": 17970
+        }
+      ]
+    },
+    {
+      "id": "20261021-costco-cheonan",
+      "date": "2026-10-21",
+      "time": "",
+      "store": "코스트코코리아 천안점",
+      "items": [
+        {
+          "name": "파래김40GX8",
+          "category": "가공식품",
+          "unitPrice": 16990,
+          "qty": 1,
+          "listAmount": 16990,
+          "discounts": [],
+          "amount": 16990
+        },
+        {
+          "name": "콜게이트치약5EA",
+          "category": "생활",
+          "unitPrice": 19990,
+          "qty": 1,
+          "listAmount": 19990,
+          "discounts": [],
+          "amount": 19990
+        },
+        {
+          "name": "트러플 크래커",
+          "category": "과자",
+          "unitPrice": 11990,
+          "qty": 1,
+          "listAmount": 11990,
+          "discounts": [],
+          "amount": 11990
+        },
+        {
+          "name": "연어광어회콤보",
+          "category": "수산",
+          "unitPrice": 37990,
+          "qty": 1,
+          "listAmount": 37990,
+          "discounts": [],
+          "amount": 37990
+        }
+      ],
+      "totals": {
+        "itemCount": 4,
+        "qtyTotal": 4,
+        "total": 86960
+      },
+      "payments": []
+    },
+    {
+      "id": "20261101-1831-1006-6556",
+      "date": "2026-11-01",
+      "time": "18:31",
+      "store": "트레이더스 · 이마트",
+      "pos": "1006-6556",
+      "sourceImage": "attachments/2026-11-29/20261101_183700-2037e4e689344d5d9f8afef714fc08a6.jpg",
+      "items": [
+        {
+          "rawName": "호주산냉동차돌박이3.",
+          "name": "호주산 냉동 차돌박이",
+          "category": "축산",
+          "unitPrice": 67800,
+          "qty": 1,
+          "listAmount": 67800,
+          "discounts": [],
+          "amount": 67800,
+          "tax": "면세"
+        },
+        {
+          "rawName": "타마고 장어초밥",
+          "name": "타마고 장어초밥",
+          "category": "델리",
+          "unitPrice": 19980,
+          "qty": 1,
+          "listAmount": 19980,
+          "discounts": [],
+          "amount": 19980,
+          "tax": "과세"
+        },
+        {
+          "rawName": "제육두부김치",
+          "name": "제육두부김치",
+          "category": "델리",
+          "unitPrice": 14980,
+          "qty": 1,
+          "listAmount": 14980,
+          "discounts": [],
+          "amount": 14980,
+          "tax": "과세"
+        },
+        {
+          "rawName": "TS 스칼프 샴푸 2입",
+          "name": "TS 스칼프 샴푸 2입",
+          "category": "생활",
+          "unitPrice": 24980,
+          "qty": 1,
+          "listAmount": 24980,
+          "discounts": [
+            {
+              "label": "카드사에누리",
+              "amount": 4000
+            }
+          ],
+          "amount": 20980,
+          "tax": "과세"
+        },
+        {
+          "rawName": "광어연어모둠회",
+          "name": "광어연어모둠회",
+          "category": "수산",
+          "unitPrice": 24780,
+          "qty": 1,
+          "listAmount": 24780,
+          "discounts": [],
+          "amount": 24780,
+          "tax": "면세"
+        }
+      ],
+      "totals": {
+        "itemCount": 5,
+        "qtyTotal": 5,
+        "taxFree": 92580,
+        "taxable": 50855,
+        "vat": 5085,
+        "total": 148520
+      },
+      "payments": [
+        {
+          "method": "자사상품권",
+          "amount": 110000,
+          "detail": "10,000원권 1장 · 50,000원권 2장"
+        },
+        {
+          "method": "삼성카드",
+          "amount": 38520,
+          "detail": "0031 삼성 · 일시불"
+        }
+      ],
+      "change": 0,
+      "points": null
+    },
+    {
+      "id": "20261129-1601-1003-6411",
+      "date": "2026-11-29",
+      "time": "16:01",
+      "store": "트레이더스 · 이마트",
+      "pos": "1003-6411",
+      "sourceImage": "attachments/2026-11-29/20261129_160539-63dd83f6b8df45fb89f3d0af96a0c98a.jpg",
+      "items": [
+        {
+          "rawName": "프리미엄초밥(22입)",
+          "name": "프리미엄초밥(22입)",
+          "category": "델리",
+          "unitPrice": 25980,
+          "qty": 1,
+          "listAmount": 25980,
+          "discounts": [],
+          "amount": 25980,
+          "tax": "과세"
+        },
+        {
+          "rawName": "빙그레 떡붕어싸만코",
+          "name": "빙그레 떡붕어싸만코",
+          "category": "냉동간식",
+          "unitPrice": 12980,
+          "qty": 1,
+          "listAmount": 12980,
+          "discounts": [],
+          "amount": 12980,
+          "tax": "과세"
+        },
+        {
+          "rawName": "TS호주산냉동차돌박이",
+          "name": "호주산 냉동 차돌박이",
+          "category": "축산",
+          "unitPrice": 67800,
+          "qty": 1,
+          "listAmount": 67800,
+          "discounts": [],
+          "amount": 67800,
+          "tax": "면세"
+        }
+      ],
+      "totals": {
+        "itemCount": 3,
+        "qtyTotal": 3,
+        "taxFree": 67800,
+        "taxable": 35418,
+        "vat": 3542,
+        "total": 106760
+      },
+      "payments": [
+        {
+          "method": "자사상품권",
+          "amount": 110000,
+          "detail": "10,000원권 11장"
+        }
+      ],
+      "change": 3240,
+      "points": {
+        "earned": 106,
+        "balance": 1751
+      }
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     helpers
+     ========================================================= */
+  var WD = ['일','월','화','수','목','금','토'];
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function fmt(n){
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n){ return fmt(n) + '원'; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function parseYmd(s){ var p = String(s).split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function num(v){
+    if (v == null) return 0;
+    var n = parseFloat(String(v).replace(/,/g,'').trim());
+    return isFinite(n) ? n : 0;
+  }
+  function compact(n){
+    if (n >= 10000){
+      var v = n / 10000;
+      return (v >= 100 ? Math.round(v) : Math.round(v*10)/10) + '만';
+    }
+    return fmt(n);
+  }
+  function pct(rate){
+    if (Math.abs(rate) < 0.05) return '0.0%';
+    return (rate > 0 ? '+' : '') + rate.toFixed(1) + '%';
+  }
+  function deltaText(diff){
+    if (diff === 0) return '0원';
+    return (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + '원';
+  }
+  function trendClass(v){ return v > 0 ? 'up' : v < 0 ? 'down' : 'flat'; }
+  function shortDate(s){ var p = String(s).split('-'); return p[1] + '/' + p[2]; }
+  function longDate(s){ return String(s).replace(/-/g, '.'); }
+  function later(fn, ms){ if (typeof setTimeout === 'function') return setTimeout(fn, ms); return null; }
+  function storeShort(s){
+    return String(s || '')
+      .replace('코스트코코리아','코스트코')
+      .replace(/\s*·\s*(이마트|코스트코|트레이더스)/g, '')
+      .trim();
+  }
+  function sumDisc(it){
+    var d = (it && it.discounts) || [];
+    return d.reduce(function(a, x){ return a + num(x.amount); }, 0);
+  }
+
+  /* =========================================================
+     data
+     ========================================================= */
+  var STORE_KEY = 'martReceiptDashboard.v1';
+  var EMBEDDED = JSON.parse(document.getElementById('mart-data').textContent);
+  var LS = (function(){ try { return window.localStorage; } catch(e){ return null; } })();
+
+  var DATA = null;
+  var R = [];
+  var storageOk = true;
+  var usedSaved = false;
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+  function makeId(date, time){
+    var base = String(date || '00000000').replace(/-/g,'') + '-' + String(time || '0000').replace(':','');
+    return base + '-' + Math.random().toString(36).slice(2,6);
+  }
+
+  function normalizeData(p){
+    var out = clone(p || {});
+    out.schemaVersion = out.schemaVersion || 2;
+    out.currency = out.currency || 'KRW';
+    out.storeLabel = out.storeLabel || '마트';
+    out.receipts = (out.receipts && out.receipts.length !== undefined) ? out.receipts : [];
+    var seen = {};
+    out.receipts.forEach(function(r, ri){
+      r.date = String(r.date || '').slice(0,10);
+      r.time = r.time ? String(r.time).slice(0,5) : '';
+      r.store = r.store ? String(r.store) : '';
+      r.items = (r.items && r.items.length !== undefined) ? r.items : [];
+      r.items.forEach(function(it){
+        it.name = String(it.name || it.rawName || '품목');
+        it.qty = num(it.qty) > 0 ? num(it.qty) : 1;
+        it.unitPrice = it.unitPrice == null ? Math.round(num(it.amount) / it.qty) : num(it.unitPrice);
+        it.listAmount = it.listAmount == null ? it.unitPrice * it.qty : num(it.listAmount);
+        it.discounts = (it.discounts && it.discounts.length !== undefined) ? it.discounts : [];
+        it.amount = it.amount == null ? Math.max(0, it.listAmount - sumDisc(it)) : num(it.amount);
+      });
+      r.payments = (r.payments && r.payments.length !== undefined) ? r.payments : [];
+      r.totals = r.totals || {};
+      var s = r.items.reduce(function(a, it){ return a + it.amount; }, 0);
+      r.totals.total = (r.totals.total == null) ? s : num(r.totals.total);
+      r.totals.itemCount = r.items.length;
+      r.totals.qtyTotal = r.items.reduce(function(a, it){ return a + it.qty; }, 0);
+      if (!r.id || seen[r.id]) r.id = makeId(r.date, r.time) + ri;
+      seen[r.id] = 1;
+    });
+    return out;
+  }
+
+  function readSaved(){
+    if (!LS) return null;
+    try {
+      var raw = LS.getItem(STORE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (!p || !p.receipts || p.receipts.length === undefined) return null;
+      return normalizeData(p);
+    } catch(e){ return null; }
+  }
+
+  function persist(){
+    if (DATA) DATA.updatedAt = ymd(new Date());
+    if (!LS){ storageOk = false; return; }
+    try { LS.setItem(STORE_KEY, JSON.stringify(DATA)); storageOk = true; }
+    catch(e){ storageOk = false; }
+  }
+
+  function rebuild(){
+    R = DATA.receipts.slice().sort(function(a, b){
+      var ka = a.date + ' ' + (a.time || '');
+      var kb = b.date + ' ' + (b.time || '');
+      if (ka !== kb) return ka < kb ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  }
+
+  /* =========================================================
+     state
+     ========================================================= */
+  var TODAY = new Date();
+  var TODAY_STR = ymd(TODAY);
+  var state = { y: 0, m: 0, sel: null, scope: 'month' };
+  var form = { mode: 'add', id: null, items: [], payOriginal: '', orig: null };
+
+  /* =========================================================
+     aggregation
+     ========================================================= */
+  function receiptsOfMonth(y, m){
+    var p = y + '-' + pad(m);
+    return R.filter(function(r){ return r.date.slice(0,7) === p; });
+  }
+  function receiptsOfDay(ds){ return R.filter(function(r){ return r.date === ds; }); }
+
+  function series(){
+    var map = new Map();
+    R.forEach(function(r){
+      r.items.forEach(function(it){
+        var k = it.name;
+        if (!map.has(k)) map.set(k, { name: it.name, category: it.category, points: [] });
+        var unit = it.qty ? it.amount / it.qty : it.amount;
+        map.get(k).points.push({
+          date: r.date, time: r.time || '', price: unit, listPrice: it.unitPrice,
+          qty: it.qty, amount: it.amount, rid: r.id
+        });
+      });
+    });
+    map.forEach(function(v){
+      v.points.sort(function(a, b){
+        var ka = a.date + ' ' + a.time, kb = b.date + ' ' + b.time;
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
+    });
+    return Array.from(map.values());
+  }
+
+  function compareRows(scope){
+    var monthKey = state.y + '-' + pad(state.m);
+    var out = [];
+    series().forEach(function(s){
+      if (s.points.length < 2) return;
+      var latest, prev;
+      if (scope === 'month'){
+        var inMonth = s.points.filter(function(p){ return p.date.slice(0,7) === monthKey; });
+        if (!inMonth.length) return;
+        latest = inMonth[inMonth.length - 1];
+        var idx = s.points.indexOf(latest);
+        prev = idx > 0 ? s.points[idx - 1] : null;
+        if (!prev) return;
+      } else {
+        prev = s.points[0];
+        latest = s.points[s.points.length - 1];
+        if (prev === latest) return;
+      }
+      var diff = latest.price - prev.price;
+      var rate = prev.price ? (diff / prev.price) * 100 : 0;
+      out.push({ name: s.name, category: s.category, prev: prev, latest: latest, diff: diff, rate: rate, points: s.points, count: s.points.length });
+    });
+    out.sort(function(a, b){
+      var d = Math.abs(b.rate) - Math.abs(a.rate);
+      if (Math.abs(d) > 0.0001) return d;
+      if (b.count !== a.count) return b.count - a.count;
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+    return out;
+  }
+
+  /* =========================================================
+     sparkline
+     ========================================================= */
+  function spark(points){
+    var W = 88, H = 30, P = 4;
+    var vals = points.map(function(p){ return p.price; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var flat = max === min;
+    var n = points.length;
+    var xs = points.map(function(_, i){ return P + (i * (W - 2*P)) / Math.max(1, n-1); });
+    var ys = vals.map(function(v){ return flat ? H/2 : (H - P) - ((v - min) / (max - min)) * (H - 2*P); });
+    var line = xs.map(function(x, i){ return (i ? 'L' : 'M') + x.toFixed(1) + ',' + ys[i].toFixed(1); }).join(' ');
+    var area = line + ' L' + xs[n-1].toFixed(1) + ',' + (H-P) + ' L' + xs[0].toFixed(1) + ',' + (H-P) + ' Z';
+    var trend = vals[n-1] > vals[0] ? 'up' : vals[n-1] < vals[0] ? 'down' : 'flat';
+    var col = trend === 'up' ? '#d9483b' : trend === 'down' ? '#2f6fd0' : '#a3b0a8';
+    var dots = xs.map(function(x, i){
+      return '<circle cx="' + x.toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="' + (i === n-1 ? 2.6 : 1.7) + '" fill="' + col + '"/>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
+      '<path d="' + area + '" fill="' + col + '" opacity=".10"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      dots + '</svg>';
+  }
+
+  /* =========================================================
+     render: header / summary
+     ========================================================= */
+  function renderTopSub(){
+    var cum = R.reduce(function(s, r){ return s + r.totals.total; }, 0);
+    var range = R.length ? longDate(R[0].date) + ' ~ ' + longDate(R[R.length-1].date) + ' · ' : '';
+    var stores = [];
+    R.forEach(function(r){ var k = storeShort(r.store); if (k && stores.indexOf(k) < 0) stores.push(k); });
+    document.getElementById('topSub').innerHTML =
+      DATA.storeLabel + ' 영수증 <b>' + R.length + '장</b> · ' + range +
+      '누적 <b>' + won(cum) + '</b>' + (stores.length > 1 ? ' · 매장 ' + stores.length + '곳' : '');
+  }
+
+  function renderSummary(){
+    var mr = receiptsOfMonth(state.y, state.m);
+    var monthTotal = mr.reduce(function(s, r){ return s + r.totals.total; }, 0);
+    var cumTotal = R.reduce(function(s, r){ return s + r.totals.total; }, 0);
+    var allRows = compareRows('all');
+    var avg = allRows.length ? allRows.reduce(function(s, r){ return s + r.rate; }, 0) / allRows.length : null;
+
+    var firstDate = R.length ? R[0].date : '';
+    var lastDate = R.length ? R[R.length-1].date : '';
+
+    var byStore = [];
+    mr.forEach(function(r){
+      var k = storeShort(r.store) || '매장 미상';
+      if (byStore.indexOf(k) < 0) byStore.push(k);
+    });
+
+    var html = '';
+    html += '<div class="scard acc">' +
+      '<div class="k">' + state.y + '년 ' + state.m + '월 지출</div>' +
+      '<div class="v">' + (mr.length ? fmt(monthTotal) + '<small>원</small>' : '—') + '</div>' +
+      '<div class="m">' + (mr.length ? '영수증 ' + mr.length + '건' + (byStore.length > 1 ? ' · ' + byStore.join('·') : '') : '영수증 없음') + '</div></div>';
+
+    html += '<div class="scard">' +
+      '<div class="k">누적 총 지출</div>' +
+      '<div class="v">' + fmt(cumTotal) + '<small>원</small></div>' +
+      '<div class="m">' + (R.length ? shortDate(firstDate) + ' ~ ' + shortDate(lastDate) + ' · ' + R.length + '장' : '—') + '</div></div>';
+
+    html += '<div class="scard">' +
+      '<div class="k">방문 횟수</div>' +
+      '<div class="v">' + mr.length + '<small>회</small></div>' +
+      '<div class="m">' + (mr.length ? '회당 평균 ' + won(monthTotal / mr.length) : '이 달 방문 없음') + '</div></div>';
+
+    var avgTxt, avgCls = '';
+    if (avg === null) { avgTxt = '—'; }
+    else if (Math.abs(avg) < 0.05) { avgTxt = '0.0<small>%</small>'; avgCls = 'flat'; }
+    else { avgTxt = pct(avg).replace('%','') + '<small>%</small>'; avgCls = trendClass(avg); }
+
+    html += '<div class="scard">' +
+      '<div class="k">동일 품목 평균 변동률</div>' +
+      '<div class="v ' + avgCls + '">' + avgTxt + '</div>' +
+      '<div class="m">' + (allRows.length
+        ? allRows.length + '개 품목 비교 · ' + (Math.abs(avg) < 0.05 ? '변동 없음' : '평균 ' + pct(avg))
+        : '2회 이상 구매 품목 없음') + '</div></div>';
+
+    document.getElementById('summary').innerHTML = html;
+  }
+
+  /* =========================================================
+     render: calendar
+     ========================================================= */
+  function renderCal(){
+    document.getElementById('calTitle').textContent = state.y + '년 ' + state.m + '월';
+    var first = new Date(state.y, state.m - 1, 1);
+    var days = new Date(state.y, state.m, 0).getDate();
+    var lead = first.getDay();
+    var cells = [];
+
+    for (var i = 0; i < lead; i++) cells.push('<div class="day blank" aria-hidden="true"></div>');
+
+    for (var d = 1; d <= days; d++){
+      var ds = state.y + '-' + pad(state.m) + '-' + pad(d);
+      var rr = receiptsOfDay(ds);
+      var wd = new Date(state.y, state.m - 1, d).getDay();
+      var cls = ['day'];
+      if (wd === 0) cls.push('sun');
+      if (wd === 6) cls.push('sat');
+      if (ds === TODAY_STR) cls.push('today');
+      if (rr.length) cls.push('has');
+      if (ds === state.sel) cls.push('sel');
+
+      var total = rr.reduce(function(s, r){ return s + r.totals.total; }, 0);
+      var cnt = rr.length > 1 ? ' · ' + rr.length + '건' : '';
+      var inner = '<span class="num">' + d + '</span>';
+      if (rr.length){
+        inner += '<span class="amt full">' + fmt(total) + '원' + cnt + '</span>';
+        inner += '<span class="amt mini">' + compact(total) + cnt + '</span>';
+      }
+
+      if (rr.length){
+        cells.push('<button class="' + cls.join(' ') + '" type="button" data-date="' + ds + '" aria-pressed="' + (ds === state.sel) + '" title="' + ds + ' (' + WD[wd] + ') ' + won(total) + '">' + inner + '</button>');
+      } else {
+        cells.push('<div class="' + cls.join(' ') + '">' + inner + '</div>');
+      }
+    }
+    while (cells.length % 7 !== 0) cells.push('<div class="day blank" aria-hidden="true"></div>');
+
+    document.getElementById('calGrid').innerHTML = cells.join('');
+
+    var mr = receiptsOfMonth(state.y, state.m);
+    var foot = document.getElementById('calFoot');
+    if (!mr.length){
+      foot.innerHTML = '이 달에는 영수증이 없습니다. <b>‹ ›</b>로 다른 달을 확인하거나 <b>＋ 영수증 추가</b>로 기록하세요.';
+      return;
+    }
+    var byMethod = {};
+    var order = [];
+    var noPay = 0, change = 0;
+    mr.forEach(function(r){
+      if (!r.payments.length) noPay++;
+      r.payments.forEach(function(p){
+        if (!(p.method in byMethod)) order.push(p.method);
+        byMethod[p.method] = (byMethod[p.method] || 0) + num(p.amount);
+      });
+      change += num(r.change);
+    });
+    var parts = order.map(function(k){ return k + ' <b>' + won(byMethod[k]) + '</b>'; });
+    if (change) parts.push('거스름 ' + won(change));
+    if (!parts.length) parts.push('결제 수단 기록 없음');
+    foot.innerHTML = state.m + '월 결제 수단 — ' + parts.join(' · ') +
+      (noPay ? ' <span style="color:#93a09a">(결제 정보 없는 영수증 ' + noPay + '건 제외)</span>' : '') +
+      '<br>금액이 표시된 날짜를 누르면 그날 영수증 상세가 옆(모바일은 아래)에 표시됩니다.';
+  }
+
+  /* =========================================================
+     render: detail
+     ========================================================= */
+  function renderDetail(){
+    var el = document.getElementById('detail');
+    var list = state.sel ? receiptsOfDay(state.sel) : [];
+
+    if (!list.length){
+      el.innerHTML = '<div class="empty"><span class="em">🗓️</span>' +
+        (state.sel ? '선택한 날짜에 영수증이 없습니다.' : '날짜를 선택하면 그날 영수증 상세가 표시됩니다.') +
+        '<br>달력에서 <b>금액이 표시된 날짜</b>를 누르거나, 새 영수증을 바로 추가하세요.' +
+        '<div style="margin-top:13px"><button class="btn primary" type="button" data-act="add-day">＋ ' +
+        (state.sel ? longDate(state.sel) : '새 날짜') + ' 영수증 추가</button></div></div>';
+      return;
+    }
+
+    var d = parseYmd(state.sel);
+    var dayTotal = list.reduce(function(s, r){ return s + r.totals.total; }, 0);
+
+    var html = '<div class="d-head">' +
+      '<div>' +
+        '<div class="d-date">' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 <i>' + WD[d.getDay()] + '요일</i></div>' +
+        '<div class="d-sub">' + state.sel + ' · 영수증 ' + list.length + '장</div>' +
+      '</div>' +
+      '<div class="d-total"><b>' + won(dayTotal) + '</b><span>합계</span></div>' +
+    '</div>';
+
+    list.forEach(function(r){
+      var paySum = r.payments.reduce(function(s, p){ return s + num(p.amount); }, 0);
+      var net = paySum - num(r.change);
+      var listSum = r.items.reduce(function(s, it){ return s + num(it.listAmount); }, 0);
+      var discSum = r.items.reduce(function(s, it){ return s + sumDisc(it); }, 0);
+      var itemSum = r.items.reduce(function(s, it){ return s + it.amount; }, 0);
+      var t = r.totals;
+
+      html += '<div class="rc">';
+      html += '<div class="rc-head">' +
+        '<b>' + (r.time ? esc(r.time) : '시간 미상') + '</b>' +
+        '<span class="dot"></span><span>' + esc(r.store || DATA.storeLabel) + '</span>' +
+        (r.pos ? '<span class="dot"></span><span>POS ' + esc(r.pos) + '</span>' : '') +
+        '<span class="rc-actions">' +
+          '<button class="btn mini" type="button" data-act="edit" data-rid="' + esc(r.id) + '">수정</button>' +
+          '<button class="btn mini danger" type="button" data-act="del" data-rid="' + esc(r.id) + '">삭제</button>' +
+        '</span></div>';
+
+      html += '<table class="items"><thead><tr>' +
+        '<th style="width:46%">품명</th><th class="r">단가 × 수량</th><th class="r">금액</th>' +
+        '</tr></thead><tbody>';
+
+      r.items.forEach(function(it){
+        var disc = sumDisc(it);
+        html += '<tr>' +
+          '<td><span class="it-name">' + esc(it.name) + (it.category ? '<span class="tag">' + esc(it.category) + '</span>' : '') + '</span>' +
+            (it.rawName && it.rawName !== it.name ? '<span class="it-raw">영수증 표기: ' + esc(it.rawName) + '</span>' : '') +
+            (it.note ? '<span class="it-memo">' + esc(it.note) + '</span>' : '') +
+          '</td>' +
+          '<td class="r it-unit">' + fmt(it.unitPrice) + ' × ' + it.qty + '</td>' +
+          '<td class="r it-amt">' + won(it.amount) +
+            (disc ? '<span class="it-disc">' + fmt(it.listAmount) + ' − ' + fmt(disc) +
+              ' (' + (it.discounts || []).map(function(x){ return esc(x.label || '할인'); }).join(' · ') + ')</span>' : '') +
+          '</td>' +
+        '</tr>';
+      });
+      html += '</tbody></table>';
+
+      html += '<div class="totals">';
+      if (discSum > 0){
+        html += '<div class="tot-row"><span>정가 합계</span><span>' + won(listSum) + '</span></div>';
+        html += '<div class="tot-row minus"><span>할인 합계</span><span>−' + won(discSum) + '</span></div>';
+      }
+      if (itemSum !== t.total){
+        html += '<div class="tot-row"><span>품목 합계</span><span>' + won(itemSum) + '</span></div>';
+      }
+      if (t.vat != null){
+        html += '<div class="tot-row"><span>면세 물품</span><span>' + won(t.taxFree) + '</span></div>';
+        html += '<div class="tot-row"><span>과세 물품</span><span>' + won(t.taxable) + '</span></div>';
+        html += '<div class="tot-row"><span>부가세</span><span>' + won(t.vat) + '</span></div>';
+      }
+      html += '<div class="tot-row big"><span>합계</span><span>' + won(t.total) + '</span></div>';
+      if (itemSum !== t.total){
+        html += '<div class="tot-row warn"><span>품목 합계와 영수증 합계가 다릅니다</span><span>차액 ' +
+          (t.total - itemSum > 0 ? '+' : '−') + won(Math.abs(t.total - itemSum)) + '</span></div>';
+      }
+      html += '</div>';
+
+      if (r.payments.length){
+        html += '<div class="pay">';
+        r.payments.forEach(function(p){
+          html += '<div class="pay-row"><span>' + esc(p.method) + (p.detail ? '<i>' + esc(p.detail) + '</i>' : '') + '</span><b>' + won(p.amount) + '</b></div>';
+        });
+        if (r.change){
+          html += '<div class="pay-row minus"><span>거스름 (현금)</span><b>−' + won(r.change) + '</b></div>';
+        }
+        html += '<div class="pay-row net"><span>실결제 금액</span><b>' + won(net) + '</b></div>';
+        html += '</div>';
+      }
+
+      if (r.note){
+        html += '<div class="rc-note">메모 — ' + esc(r.note) + '</div>';
+      }
+
+      var metas = [];
+      if (!r.payments.length) metas.push('결제 정보 없음');
+      if (r.points) metas.push('신세계포인트 +' + fmt(r.points.earned) + ' (누계 ' + fmt(r.points.balance) + ')');
+      metas.push('품목 ' + r.items.length + '개 · 수량 ' + t.qtyTotal + '개');
+      html += '<div class="meta">' + metas.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>';
+
+      html += '</div>';
+    });
+
+    el.innerHTML = html;
+  }
+
+  /* =========================================================
+     render: comparison
+     ========================================================= */
+  function renderCmp(){
+    var seg = document.getElementById('seg');
+    Array.from(seg.querySelectorAll('button')).forEach(function(b){
+      b.classList.toggle('on', b.dataset.scope === state.scope);
+    });
+
+    var rows = compareRows(state.scope);
+    var scopeTxt = state.scope === 'month' ? (state.y + '년 ' + state.m + '월') : '전체 누적';
+    document.getElementById('cmpSub').textContent =
+      scopeTxt + ' 기준 · 정규화 품목명으로 묶어 2회 이상 구매한 품목만 자동 집계 (할인 반영 실구매 단가)';
+
+    var head = document.getElementById('cmpHead');
+    var body = document.getElementById('cmpBody');
+
+    if (!rows.length){
+      head.innerHTML = '';
+      body.innerHTML = '<div class="empty">' +
+        (state.scope === 'month'
+          ? '이 달에는 같은 품목을 두 번 이상 산 기록이 없습니다.<br><b>전체 누적</b>으로 바꾸면 모든 달을 함께 비교합니다.'
+          : '아직 같은 품목을 두 번 이상 구매한 기록이 없습니다.<br>영수증이 쌓이면 자동으로 비교됩니다.') +
+        '</div>';
+      return;
+    }
+
+    var avg = rows.reduce(function(s, r){ return s + r.rate; }, 0) / rows.length;
+    var maxUp = rows.reduce(function(a, b){ return b.rate > a.rate ? b : a; }, rows[0]);
+    var maxDown = rows.reduce(function(a, b){ return b.rate < a.rate ? b : a; }, rows[0]);
+
+    var maxTxt;
+    if (Math.abs(avg) < 0.05 && Math.abs(maxUp.rate) < 0.05) maxTxt = '변동 없음';
+    else if (maxUp.rate > 0) maxTxt = maxUp.name + ' ' + pct(maxUp.rate);
+    else maxTxt = maxDown.name + ' ' + pct(maxDown.rate);
+
+    head.innerHTML = '<div class="cmp-stats">' +
+      '<div><span>비교 품목</span><b>' + rows.length + '개</b></div>' +
+      '<div><span>평균 변동률</span><b class="' + trendClass(Math.abs(avg) < 0.05 ? 0 : avg) + '">' + pct(avg) + '</b></div>' +
+      '<div><span>가장 큰 변동</span><b class="' + (Math.abs(maxUp.rate) < 0.05 ? 'flat' : trendClass(maxUp.rate)) + '">' + esc(maxTxt) + '</b></div>' +
+    '</div>';
+
+    var html = '<div class="cmp-grid">' +
+      '<div class="cmp-row hdr">' +
+        '<div>품목</div><div>이전 구매</div><div>최근 구매</div><div style="text-align:right">변동</div><div style="text-align:right">추이</div>' +
+      '</div>';
+
+    rows.forEach(function(r){
+      var tc = trendClass(Math.abs(r.rate) < 0.05 ? 0 : r.rate);
+      html += '<div class="cmp-row">' +
+        '<div class="cmp-name"><span class="nm">' + esc(r.name) + '</span>' +
+          '<span class="cnt">' + r.count + '회 구매' + (r.category ? ' · ' + esc(r.category) : '') + '</span></div>' +
+        '<div class="cmp-cell prev"><span class="lbl">이전</span><b>' + won(r.prev.price) + '</b><i>' + shortDate(r.prev.date) + '</i></div>' +
+        '<div class="cmp-cell latest"><span class="lbl">최근</span><b>' + won(r.latest.price) + '</b><i>' + shortDate(r.latest.date) + '</i></div>' +
+        '<div class="cmp-delta ' + tc + '"><b>' + deltaText(r.diff) + '</b><span>' + (Math.abs(r.rate) < 0.05 ? '변동 없음' : (r.rate > 0 ? '▲ ' : '▼ ') + pct(r.rate)) + '</span></div>' +
+        '<div class="cmp-spark">' + spark(r.points) + '</div>' +
+      '</div>';
+    });
+
+    html += '</div>';
+
+    if (rows.length === 1){
+      var r1 = rows[0];
+      html += '<div class="cmp-note">' +
+        '<b>' + esc(r1.name) + '</b> ' + shortDate(r1.prev.date) + ' ' + won(r1.prev.price) + ' → ' +
+        shortDate(r1.latest.date) + ' ' + won(r1.latest.price) + ' — ' +
+        (Math.abs(r1.rate) < 0.05 ? '<b>변동이 없습니다</b> (0.0%).' : (r1.rate > 0 ? '<b>' + pct(r1.rate) + ' 올랐습니다</b>.' : '<b>' + pct(r1.rate) + ' 내렸습니다</b>.')) +
+        ' 영수증이 더 쌓이면 같은 방식으로 자동 비교됩니다.</div>';
+    } else {
+      var up = rows.filter(function(r){ return r.rate > 0.05; }).length;
+      var down = rows.filter(function(r){ return r.rate < -0.05; }).length;
+      var same = rows.length - up - down;
+      html += '<div class="cmp-note">' +
+        '비교한 ' + rows.length + '개 품목 중 <b>상승 ' + up + ' · 하락 ' + down + ' · 변동 없음 ' + same + '</b>.' +
+        (up ? ' 오른 품목은 ' + rows.filter(function(r){ return r.rate > 0.05; }).map(function(r){ return esc(r.name) + ' ' + pct(r.rate); }).join(', ') + '.' : '') +
+        ' 영수증이 더 쌓이면 같은 방식으로 자동 비교됩니다.</div>';
+    }
+
+    body.innerHTML = html;
+  }
+
+  /* =========================================================
+     render: save state / toast
+     ========================================================= */
+  function renderSaveState(){
+    var el = document.getElementById('saveState');
+    if (!el) return;
+    if (!storageOk){
+      el.className = 'save-state off';
+      el.innerHTML = '<i></i>브라우저 저장이 막혀 새로고침하면 초기 데이터로 돌아갑니다 — JSON 내보내기로 백업하세요';
+      return;
+    }
+    el.className = 'save-state';
+    el.innerHTML = '<i></i>' + (usedSaved ? '이 브라우저에 저장됨' : '기본 데이터') +
+      ' · 영수증 ' + R.length + '장' +
+      (usedSaved && DATA.updatedAt ? ' · ' + longDate(DATA.updatedAt) + ' 갱신' : '');
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast show';
+    if (toastTimer && typeof clearTimeout === 'function') clearTimeout(toastTimer);
+    toastTimer = later(function(){ el.className = 'toast'; }, 2800);
+  }
+
+  function renderAll(){
+    renderTopSub();
+    renderSummary();
+    renderCal();
+    renderDetail();
+    renderCmp();
+    renderSaveState();
+  }
+  function refresh(){ rebuild(); renderAll(); }
+
+  /* =========================================================
+     form: open / render / sync
+     ========================================================= */
+  function getF(id){ var e = document.getElementById(id); return e && e.value != null ? String(e.value) : ''; }
+  function setF(id, v){ var e = document.getElementById(id); if (e) e.value = v == null ? '' : String(v); }
+  function clearErr(){ var e = document.getElementById('f-err'); if (e) e.textContent = ''; }
+  function blankItem(){ return { name:'', qty:1, unitPrice:0, discount:0, note:'', tax:null, category:null, rawName:null, fixedAmount:null }; }
+
+  function rowAmount(it){
+    if (it.fixedAmount != null) return Math.max(0, num(it.fixedAmount));
+    return Math.max(0, num(it.unitPrice) * num(it.qty) - num(it.discount));
+  }
+  function formSum(){ return form.items.reduce(function(a, it){ return a + rowAmount(it); }, 0); }
+
+  function renderStoreList(){
+    var dl = document.getElementById('storeList');
+    if (!dl) return;
+    var seen = [];
+    DATA.receipts.forEach(function(r){
+      var s = String(r.store || '').trim();
+      if (s && seen.indexOf(s) < 0) seen.push(s);
+    });
+    dl.innerHTML = seen.map(function(s){ return '<option value="' + esc(s) + '"></option>'; }).join('');
+  }
+
+  function renderRows(){
+    var box = document.getElementById('f-items');
+    var html = '<div class="ihead"><span>품목명</span><span>수량</span><span>단가</span><span>할인</span><span>비고/할인명</span><span style="text-align:right">실구매가</span><span></span></div>';
+    form.items.forEach(function(it, i){
+      html += '<div class="irow" data-i="' + i + '">' +
+        '<input class="i-name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '" placeholder="예: 초밥세트32P" aria-label="' + (i+1) + '번째 품목명">' +
+        '<input class="i-qty" data-i="' + i + '" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(it.qty) + '" aria-label="수량">' +
+        '<input class="i-unit" data-i="' + i + '" data-f="unitPrice" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.unitPrice) + '" aria-label="단가">' +
+        '<input class="i-disc" data-i="' + i + '" data-f="discount" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.discount) + '" aria-label="할인액">' +
+        '<input class="i-note" data-i="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="예: IRC 할인" aria-label="비고">' +
+        '<span class="i-amt" id="f-amt-' + i + '">' + won(rowAmount(it)) + '</span>' +
+        '<button class="i-del" type="button" data-act="del-item" data-i="' + i + '" aria-label="이 품목 삭제">×</button>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+    document.getElementById('f-count').textContent = form.items.length + '개 품목';
+  }
+
+  function syncTotals(){
+    var sum = formSum();
+    var ov = document.getElementById('f-override');
+    var on = !!(ov && ov.checked);
+    var wrap = document.getElementById('f-override-wrap');
+    if (wrap) wrap.hidden = !on;
+    var total = sum;
+    if (on){
+      var raw = getF('f-total-input').trim();
+      if (raw) total = Math.max(0, num(raw));
+    }
+    document.getElementById('f-sum').textContent = won(sum);
+    document.getElementById('f-total').textContent = won(total);
+    var diffEl = document.getElementById('f-diff');
+    if (diffEl){
+      var diff = total - sum;
+      diffEl.textContent = (on && diff !== 0)
+        ? '품목 합계 ' + won(sum) + '와(과) ' + (diff > 0 ? '+' : '−') + won(Math.abs(diff)) + ' 차이 납니다. 저장하면 영수증 합계 ' + won(total) + '로 기록됩니다.'
+        : '';
+    }
+  }
+
+  function showModal(on){
+    var m = document.getElementById('modal');
+    if (!m) return;
+    m.hidden = !on;
+    if (document.body && document.body.classList) document.body.classList.toggle('modal-open', !!on);
+    if (on && typeof m.scrollTop === 'number') m.scrollTop = 0;
+  }
+
+  function errMsg(msg){ var e = document.getElementById('f-err'); if (e) e.textContent = msg; return false; }
+
+  function openAdd(presetDate){
+    form.mode = 'add'; form.id = null; form.orig = null; form.payOriginal = '';
+    form.items = [blankItem()];
+    var lastStore = '';
+    for (var i = DATA.receipts.length - 1; i >= 0; i--){
+      if (DATA.receipts[i].store){ lastStore = DATA.receipts[i].store; break; }
+    }
+    setF('f-date', presetDate || state.sel || TODAY_STR);
+    setF('f-time', '');
+    setF('f-store', lastStore);
+    setF('f-pay', ''); setF('f-payamt', '');
+    setF('f-note', ''); setF('f-total-input', '');
+    clearErr();
+    var ov = document.getElementById('f-override');
+    if (ov) ov.checked = false;
+    var wrap = document.getElementById('f-override-wrap');
+    if (wrap) wrap.hidden = true;
+    var hint = document.getElementById('f-payhint');
+    if (hint) hint.textContent = '';
+    var del = document.getElementById('f-del');
+    if (del) del.hidden = true;
+    document.getElementById('mTitle').textContent = '영수증 추가';
+    document.getElementById('mSub').textContent = '날짜와 품목을 입력하면 달력·월별 합계·품목 비교가 바로 다시 계산됩니다.';
+    renderStoreList(); renderRows(); syncTotals();
+    showModal(true);
+    var d = document.getElementById('f-date');
+    if (d && d.focus) { try { d.focus(); } catch(e){} }
+  }
+
+  function openEdit(id){
+    var r = null;
+    for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) r = DATA.receipts[i];
+    if (!r) return;
+    form.mode = 'edit'; form.id = r.id; form.orig = r;
+    form.items = r.items.map(function(it){
+      var labels = (it.discounts || []).map(function(x){ return x.label || ''; }).filter(function(x){ return !!x; });
+      return {
+        name: it.name,
+        qty: it.qty,
+        unitPrice: it.unitPrice,
+        discount: sumDisc(it),
+        note: labels.join(', ') || (it.note || ''),
+        tax: it.tax || null,
+        category: it.category || null,
+        rawName: it.rawName || null,
+        fixedAmount: it.amount
+      };
+    });
+    if (!form.items.length) form.items = [blankItem()];
+    setF('f-date', r.date);
+    setF('f-time', r.time || '');
+    setF('f-store', r.store || '');
+    var pm = r.payments.length ? r.payments[0].method : '';
+    form.payOriginal = pm;
+    setF('f-pay', pm);
+    setF('f-payamt', r.payments.length === 1 ? r.payments[0].amount : '');
+    setF('f-note', r.note || '');
+    clearErr();
+    var ov = document.getElementById('f-override');
+    if (ov) ov.checked = false;
+    var wrap = document.getElementById('f-override-wrap');
+    if (wrap) wrap.hidden = true;
+    setF('f-total-input', '');
+    var hint = document.getElementById('f-payhint');
+    if (hint) hint.textContent = r.payments.length > 1
+      ? '이 영수증은 결제 ' + r.payments.length + '건(' + r.payments.map(function(p){ return p.method + ' ' + won(p.amount); }).join(' + ') + ')입니다. 결제 수단을 바꾸면 1건으로 대체됩니다.'
+      : '';
+    var del = document.getElementById('f-del');
+    if (del) del.hidden = false;
+    document.getElementById('mTitle').textContent = '영수증 수정';
+    document.getElementById('mSub').textContent = longDate(r.date) + ' ' + (r.time || '시간 미상') + ' · ' + (r.store || DATA.storeLabel);
+    renderStoreList(); renderRows(); syncTotals();
+    showModal(true);
+  }
+
+  /* =========================================================
+     form: save / delete
+     ========================================================= */
+  function computeTax(items, total){
+    var allKnown = items.every(function(it){ return it.tax === '면세' || it.tax === '과세'; });
+    if (!allKnown) return null;
+    var taxFree = items.filter(function(it){ return it.tax === '면세'; }).reduce(function(a, it){ return a + it.amount; }, 0);
+    var taxable = Math.round((total - taxFree) / 1.1);
+    return { taxFree: taxFree, taxable: taxable, vat: total - taxFree - taxable };
+  }
+
+  function uniqueId(date, time){
+    var id = makeId(date, time);
+    var guard = 0;
+    while (guard++ < 50){
+      var dup = false;
+      for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) dup = true;
+      if (!dup) break;
+      id = makeId(date, time);
+    }
+    return id;
+  }
+
+  function submitForm(){
+    clearErr();
+    var date = getF('f-date').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return errMsg('날짜를 선택해 주세요.');
+    var dd = parseYmd(date);
+    if (isNaN(dd.getTime()) || ymd(dd) !== date) return errMsg('날짜 형식이 올바르지 않습니다 (YYYY-MM-DD).');
+    var time = getF('f-time').trim();
+    if (time && !/^\d{2}:\d{2}$/.test(time)) return errMsg('시간은 HH:MM 형식으로 입력해 주세요.');
+    var store = getF('f-store').trim();
+
+    var payload = [];
+    for (var i = 0; i < form.items.length; i++){
+      var it = form.items[i];
+      var nm = String(it.name || '').trim();
+      var qty = Math.max(0, num(it.qty));
+      var unit = Math.max(0, num(it.unitPrice));
+      var disc = Math.max(0, num(it.discount));
+      var memo = String(it.note || '').trim();
+      var amt = rowAmount(it);
+      if (!nm){
+        if (qty === 0 && unit === 0 && amt === 0) continue;
+        return errMsg((i+1) + '번째 품목의 이름을 입력해 주세요.');
+      }
+      if (qty <= 0) return errMsg('"' + nm + '"의 수량을 1 이상으로 입력해 주세요.');
+      var listAmount = Math.round(unit * qty);
+      if (disc > listAmount) return errMsg('"' + nm + '"의 할인이 단가×수량보다 큽니다.');
+      var out = {
+        name: nm,
+        qty: qty,
+        unitPrice: unit,
+        listAmount: listAmount,
+        discounts: disc > 0 ? [{ label: memo || '할인', amount: disc }] : [],
+        amount: Math.round(amt)
+      };
+      if (memo && disc <= 0) out.note = memo;
+      if (it.tax) out.tax = it.tax;
+      if (it.category) out.category = it.category;
+      if (it.rawName && it.rawName !== nm) out.rawName = it.rawName;
+      payload.push(out);
+    }
+    if (!payload.length) return errMsg('품목을 하나 이상 입력해 주세요.');
+    for (var k = 0; k < payload.length; k++){
+      if (payload[k].amount < 0) return errMsg('금액은 0원 이상이어야 합니다.');
+    }
+
+    var sumAmount = payload.reduce(function(a, it){ return a + it.amount; }, 0);
+    var ovEl = document.getElementById('f-override');
+    var ov = !!(ovEl && ovEl.checked);
+    var total = sumAmount;
+    if (ov){
+      var rawTotal = getF('f-total-input').trim();
+      if (rawTotal) total = Math.max(0, num(rawTotal));
+    }
+
+    var payMethod = getF('f-pay').trim();
+    var payRaw = getF('f-payamt').trim();
+    var payAmt = payRaw ? Math.max(0, num(payRaw)) : total;
+    var memoText = getF('f-note').trim();
+
+    var rec = form.orig ? clone(form.orig) : {};
+    rec.id = form.orig ? form.orig.id : uniqueId(date, time);
+    rec.date = date;
+    rec.time = time;
+    rec.store = store;
+    rec.items = payload;
+
+    var tax = null;
+    var origTotals = form.orig && form.orig.totals;
+    if (origTotals && origTotals.vat != null && total === num(origTotals.total) && payload.length === form.orig.items.length){
+      tax = { taxFree: origTotals.taxFree, taxable: origTotals.taxable, vat: origTotals.vat };
+    } else if (total === sumAmount){
+      tax = computeTax(payload, total);
+    }
+    rec.totals = {
+      itemCount: payload.length,
+      qtyTotal: payload.reduce(function(a, it){ return a + it.qty; }, 0),
+      total: total
+    };
+    if (tax) { rec.totals.taxFree = tax.taxFree; rec.totals.taxable = tax.taxable; rec.totals.vat = tax.vat; }
+
+    if (payMethod === form.payOriginal){
+      if (!form.orig) rec.payments = [];
+      else if (rec.payments.length === 1 &&
+               (num(rec.payments[0].amount) === num(form.orig.totals.total)) &&
+               (!payRaw || num(payRaw) === num(form.orig.totals.total))){
+        /* 결제금액이 예전 합계와 같았으면 새 합계에 맞춰 준다 */
+        rec.payments[0].amount = total;
+      }
+    } else if (!payMethod){
+      rec.payments = [];
+    } else {
+      rec.payments = [{ method: payMethod, amount: payAmt }];
+    }
+
+    if (memoText) rec.note = memoText;
+    else if (rec.note) delete rec.note;
+
+    var idx = -1;
+    for (var j = 0; j < DATA.receipts.length; j++) if (DATA.receipts[j].id === rec.id) idx = j;
+    if (idx >= 0) DATA.receipts[idx] = rec; else DATA.receipts.push(rec);
+
+    usedSaved = true;
+    persist();
+    var d2 = parseYmd(rec.date);
+    state.y = d2.getFullYear(); state.m = d2.getMonth() + 1; state.sel = rec.date;
+    showModal(false);
+    refresh();
+    toast((form.mode === 'edit' ? '수정했습니다' : '추가했습니다') + ' · ' + longDate(rec.date) + ' ' + won(rec.totals.total));
+    return true;
+  }
+
+  function deleteReceipt(id){
+    var r = null;
+    for (var i = 0; i < DATA.receipts.length; i++) if (DATA.receipts[i].id === id) r = DATA.receipts[i];
+    if (!r) return false;
+    var msg = '이 영수증을 삭제할까요?\n' + longDate(r.date) + ' ' + (r.time || '시간 미상') + ' · ' + (r.store || DATA.storeLabel) + ' · ' + won(r.totals.total);
+    if (!window.confirm(msg)) return false;
+    DATA.receipts = DATA.receipts.filter(function(x){ return x.id !== id; });
+    usedSaved = true;
+    persist();
+    rebuild();
+    if (form.id === id) { form.id = null; showModal(false); }
+    renderAll();
+    toast('영수증을 삭제했습니다');
+    return true;
+  }
+
+  /* =========================================================
+     JSON export / import / reset
+     ========================================================= */
+  function exportJSON(){
+    var text = JSON.stringify(DATA, null, 2);
+    var name = 'mart-receipts-' + ymd(new Date()) + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      if (document.body && document.body.appendChild) document.body.appendChild(a);
+      if (a.click) a.click();
+      if (document.body && document.body.removeChild) document.body.removeChild(a);
+      later(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 0);
+      toast('JSON을 내려받았습니다 · ' + name);
+      return true;
+    } catch(e){
+      try {
+        if (window.open){
+          var w = window.open('', '_blank');
+          if (w && w.document){ w.document.write('<pre>' + esc(text) + '</pre>'); w.document.close(); }
+        }
+      } catch(e2){}
+      toast('내보내기에 실패했습니다. 브라우저 다운로드 설정을 확인해 주세요.');
+      return false;
+    }
+  }
+
+  function applyImport(text){
+    var next;
+    try {
+      var p = JSON.parse(text);
+      if (!p || !p.receipts || p.receipts.length === undefined) throw new Error('receipts 배열이 없습니다');
+      next = normalizeData(p);
+      for (var i = 0; i < next.receipts.length; i++){
+        var r = next.receipts[i];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error((i+1) + '번째 영수증의 날짜가 올바르지 않습니다');
+        if (!r.items.length) throw new Error((i+1) + '번째 영수증에 품목이 없습니다');
+      }
+    } catch(err){
+      toast('가져오기 실패 — ' + (err && err.message ? err.message : 'JSON 형식 오류'));
+      return false;
+    }
+    if (!next.receipts.length){
+      toast('가져오기 실패 — 영수증이 하나도 없습니다');
+      return false;
+    }
+    if (!window.confirm('지금 대시보드의 영수증 ' + DATA.receipts.length + '장을 이 파일의 ' + next.receipts.length + '장으로 바꿀까요?')) return false;
+    DATA = next;
+    usedSaved = true;
+    persist();
+    rebuild();
+    if (R.length){
+      var last = R[R.length - 1];
+      var d = parseYmd(last.date);
+      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+    }
+    renderAll();
+    toast('영수증 ' + next.receipts.length + '장을 불러왔습니다');
+    return true;
+  }
+
+  function resetAll(){
+    var n = (EMBEDDED.receipts || []).length;
+    if (!window.confirm('처음 받은 상태(영수증 ' + n + '장)로 되돌릴까요?\n이 브라우저에 저장한 추가·수정 내용은 사라집니다.')) return false;
+    if (LS){ try { LS.removeItem(STORE_KEY); } catch(e){} }
+    DATA = normalizeData(EMBEDDED);
+    usedSaved = false;
+    storageOk = true;
+    rebuild();
+    if (R.length){
+      var last = R[R.length - 1];
+      var d = parseYmd(last.date);
+      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+    } else {
+      state.sel = null;
+    }
+    renderAll();
+    toast('초기 데이터로 되돌렸습니다');
+    return true;
+  }
+
+  /* =========================================================
+     events
+     ========================================================= */
+  function selectDate(ds){
+    state.sel = ds;
+    renderCal();
+    renderDetail();
+    if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches){
+      var el = document.getElementById('detail');
+      if (el && el.getBoundingClientRect && window.scrollTo){
+        var top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - 10;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    }
+  }
+
+  function shiftMonth(delta){
+    var y = state.y, m = state.m + delta;
+    if (m < 1){ m = 12; y--; }
+    if (m > 12){ m = 1; y++; }
+    state.y = y; state.m = m;
+    var mr = receiptsOfMonth(y, m);
+    state.sel = mr.length ? mr[mr.length - 1].date : null;
+    renderAll();
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ shiftMonth(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ shiftMonth(1); });
+
+  document.getElementById('calGrid').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-date]') : null;
+    if (b) selectDate(b.dataset.date);
+  });
+
+  document.getElementById('latestBtn').addEventListener('click', function(){
+    if (!R.length) return;
+    var last = R[R.length - 1];
+    var d = parseYmd(last.date);
+    state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+    renderAll();
+  });
+
+  document.getElementById('thisMonthBtn').addEventListener('click', function(){
+    state.y = TODAY.getFullYear(); state.m = TODAY.getMonth() + 1;
+    var mr = receiptsOfMonth(state.y, state.m);
+    state.sel = mr.length ? mr[mr.length - 1].date : null;
+    renderAll();
+  });
+
+  document.getElementById('seg').addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button[data-scope]') : null;
+    if (!b) return;
+    state.scope = b.dataset.scope;
+    renderCmp();
+  });
+
+  document.getElementById('f-items').addEventListener('input', function(e){
+    var t = e.target || {};
+    var ds = t.dataset || {};
+    var i = parseInt(ds.i, 10);
+    var f = ds.f;
+    if (!f || isNaN(i) || !form.items[i]) return;
+    var it = form.items[i];
+    if (f === 'name' || f === 'note'){
+      it[f] = String(t.value == null ? '' : t.value);
+    } else {
+      it[f] = Math.max(0, num(t.value));
+      if (f === 'qty' || f === 'unitPrice' || f === 'discount') it.fixedAmount = null;
+    }
+    var cell = document.getElementById('f-amt-' + i);
+    if (cell) cell.textContent = won(rowAmount(it));
+    syncTotals();
+  });
+
+  document.getElementById('f-override').addEventListener('change', function(e){
+    var on = !!(e.target && e.target.checked);
+    var wrap = document.getElementById('f-override-wrap');
+    if (wrap) wrap.hidden = !on;
+    if (on && !getF('f-total-input').trim()) setF('f-total-input', formSum());
+    syncTotals();
+  });
+
+  document.getElementById('f-total-input').addEventListener('input', syncTotals);
+
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var t = e.target;
+    var f = t && t.files && t.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(ev){ applyImport(ev.target.result); };
+    rd.readAsText(f);
+    try { t.value = ''; } catch(err){}
+  });
+
+  document.addEventListener('keydown', function(e){
+    var m = document.getElementById('modal');
+    if (e && e.key === 'Escape' && m && !m.hidden) showModal(false);
+  });
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t) return;
+    var el = (t.dataset && t.dataset.act) ? t : (t.closest ? t.closest('[data-act]') : null);
+    if (!el || !el.dataset) return;
+    var act = el.dataset.act;
+    if (act === 'add'){ openAdd(state.sel || null); return; }
+    if (act === 'add-day'){ openAdd(state.sel || null); return; }
+    if (act === 'edit'){ openEdit(el.dataset.rid); return; }
+    if (act === 'del'){ deleteReceipt(el.dataset.rid || form.id); return; }
+    if (act === 'cancel'){ showModal(false); return; }
+    if (act === 'save'){ submitForm(); return; }
+    if (act === 'export'){ exportJSON(); return; }
+    if (act === 'import'){
+      var fi = document.getElementById('importFile');
+      if (fi && fi.click) fi.click();
+      return;
+    }
+    if (act === 'reset'){ resetAll(); return; }
+    if (act === 'add-item'){ form.items.push(blankItem()); renderRows(); syncTotals(); return; }
+    if (act === 'del-item'){
+      var di = parseInt(el.dataset.i, 10);
+      if (isNaN(di)) return;
+      form.items.splice(di, 1);
+      if (!form.items.length) form.items = [blankItem()];
+      renderRows(); syncTotals();
+      return;
+    }
+  });
+
+  /* =========================================================
+     init
+     ========================================================= */
+  (function init(){
+    var saved = readSaved();
+    if (saved){ DATA = saved; usedSaved = true; }
+    else { DATA = normalizeData(EMBEDDED); usedSaved = false; }
+    rebuild();
+    if (R.length){
+      var last = R[R.length - 1];
+      var d = parseYmd(last.date);
+      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+    } else {
+      state.y = TODAY.getFullYear(); state.m = TODAY.getMonth() + 1;
+    }
+    renderAll();
+  })();
+
+})();
+</script>
+</body>
+</html>
