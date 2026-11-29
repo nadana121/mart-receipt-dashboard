@@ -43,7 +43,7 @@
   .btn.danger:hover{background:#fdf3f1;border-color:#e8bdb4;color:#a83a2d}
   .btn.mini{font-size:11.5px;padding:4px 9px;border-radius:9px;box-shadow:none}
   .spacer{flex:1 1 auto}
-  .fileinput{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;border:0;padding:0}
+  .fileinput{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;z-index:2;-webkit-appearance:none;appearance:none}
   .ro-badge{display:inline-flex;align-items:center;gap:0;font-size:11.5px;color:#6d7c74;background:#f1f6f2;border:1px solid #e2ebe4;border-radius:999px;padding:5px 11px;white-space:nowrap}
   .ro-badge b{font-weight:800;color:#0f8b6d}
   .toolbar .btn.share{font-size:13px;padding:9px 15px}
@@ -200,7 +200,7 @@
   label.f input:focus{outline:2px solid #b9e2d3;outline-offset:0;border-color:#8fd0b8;background:#fff}
   /* ---------- share (receipt photos) ---------- */
   .share-card{max-width:520px}
-  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1.5px dashed #bfe0d1;background:#f6fbf8;border-radius:15px;padding:22px 16px 20px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none}
+  .drop{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1.5px dashed #bfe0d1;background:#f6fbf8;border-radius:15px;padding:22px 16px 20px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none;touch-action:manipulation}
   .drop:hover,.drop.drag{background:#eaf7f0;border-color:#8fd0b8}
   .drop.has{background:#f2faf6;border-style:solid;border-color:#a5d6c1}
   .drop .drop-icon{font-size:26px;line-height:1}
@@ -300,7 +300,7 @@
   </header>
 
   <div class="toolbar" role="toolbar" aria-label="영수증 보내기">
-    <button class="btn primary share" data-act="share" type="button">📤 영수증 보내기</button>
+    <button class="btn primary share" id="shareOpenBtn" data-act="share" type="button" style="touch-action:manipulation">📤 영수증 보내기</button>
     <span class="spacer"></span>
     <span class="ro-badge" id="roBadge">읽기 전용 · 영수증 <b id="roCount">0</b>장</span>
   </div>
@@ -351,7 +351,7 @@
 </div>
 
 <!-- ---------- 영수증 보내기 모달 ---------- -->
-<div class="modal" id="shareModal" hidden>
+<div class="modal" id="shareModal" hidden style="display:none">
   <div class="modal-back" data-act="share-close"></div>
   <div class="modal-card share-card" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="m-head">
@@ -367,7 +367,7 @@
         <span class="drop-icon">🖼️</span>
         <b>영수증 사진 선택</b>
         <span class="drop-sub">카메라로 찍은 사진·저장된 사진을 여러 장 고를 수 있어요.</span>
-        <input type="file" id="shFile" accept="image/*" multiple class="fileinput" tabindex="-1" aria-hidden="true">
+        <input type="file" id="shFile" accept="image/*" multiple class="fileinput">
       </label>
 
       <div class="picked" id="shPicked" hidden></div>
@@ -1567,6 +1567,7 @@
     var m = document.getElementById('shareModal');
     if (!m) return;
     m.hidden = !on;
+    try { m.style.display = on ? 'flex' : 'none'; } catch(e){}
     if (document.body && document.body.classList) document.body.classList.toggle('modal-open', !!on);
     if (on && typeof m.scrollTop === 'number') m.scrollTop = 0;
   }
@@ -1705,6 +1706,17 @@
     pickFiles(e.target && e.target.files);
   });
 
+  /* 모바일(삼성인터넷·WebView)에서 버튼 탭이 위임 리스너까지 닿지 못하는 경우를 위해 직접 연결합니다.
+     위임 리스너에서는 이 버튼을 건너뛰어 두 번 열리지 않게 합니다. */
+  (function bindShareOpen(){
+    var btn = document.getElementById('shareOpenBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      openShare();
+    });
+  })();
+
   (function bindDrop(){
     var drop = document.getElementById('shDrop');
     if (!drop || !drop.addEventListener) return;
@@ -1746,7 +1758,7 @@
     var el = (t.dataset && t.dataset.act) ? t : (t.closest ? t.closest('[data-act]') : null);
     if (!el || !el.dataset) return;
     var act = el.dataset.act;
-    if (act === 'share'){ openShare(); return; }
+    if (act === 'share'){ if (el.id === 'shareOpenBtn') return; openShare(); return; }
     if (act === 'share-close'){ closeShare(); return; }
     if (act === 'share-send'){ sendShare(); return; }
     if (act === 'share-mail'){ mailShare(); return; }
