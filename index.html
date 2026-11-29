@@ -140,6 +140,11 @@
   .rc-note{margin-top:10px;font-size:11.5px;color:#6d7c74;background:#f8fbf9;border:1px solid #edf3ee;border-radius:10px;padding:7px 10px;line-height:1.55}
   .meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:10.5px;color:#a3aea8}
   .meta span{display:inline-flex;align-items:center;gap:4px}
+  .d-note{font-size:11px;color:#7c8a82;background:#f8fbf9;border:1px dashed #e8eee9;border-radius:10px;padding:7px 10px;margin:-3px 0 13px;line-height:1.55}
+  .d-note b{color:#1f2a26;font-weight:800}
+  .rc-when{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:800;color:#1f2a26;letter-spacing:-.01em;margin-bottom:4px}
+  .rc-when i{font-style:normal;font-size:11px;font-weight:600;color:#93a09a}
+  .rc-when em{font-style:normal;font-size:10.5px;font-weight:600;color:#b3bdb7;font-variant-numeric:tabular-nums}
   .empty{padding:30px 18px;text-align:center;color:#93a09a;font-size:13px;background:#fafcfa;border:1px dashed #e2ebe4;border-radius:14px;line-height:1.7}
   .empty b{color:#41524a}
   .empty .em{display:block;font-size:22px;margin-bottom:6px}
@@ -1233,19 +1238,110 @@
     if (!parts.length) parts.push('결제 수단 기록 없음');
     foot.innerHTML = state.m + '월 결제 수단 — ' + parts.join(' · ') +
       (noPay ? ' <span style="color:#93a09a">(결제 정보 없는 영수증 ' + noPay + '건 제외)</span>' : '') +
-      '<br>금액이 표시된 날짜를 누르면 그날 영수증 상세가 옆(모바일은 아래)에 표시됩니다.';
+      '<br>금액이 표시된 날짜를 누르면 그날 상세가, 한 번 더 누르면 <b>' + state.m + '월 전체 내역</b>이 옆(모바일은 아래)에 표시됩니다.';
   }
 
   /* =========================================================
      render: detail
      ========================================================= */
+  function receiptCard(r, showDate){
+    var paySum = r.payments.reduce(function(s, p){ return s + num(p.amount); }, 0);
+    var net = paySum - num(r.change);
+    var listSum = r.items.reduce(function(s, it){ return s + num(it.listAmount); }, 0);
+    var discSum = r.items.reduce(function(s, it){ return s + sumDisc(it); }, 0);
+    var itemSum = r.items.reduce(function(s, it){ return s + it.amount; }, 0);
+    var t = r.totals;
+
+    var html = '<div class="rc">';
+    if (showDate){
+      var rd = parseYmd(r.date);
+      html += '<div class="rc-when">' + (rd.getMonth()+1) + '월 ' + rd.getDate() + '일 <i>' + WD[rd.getDay()] + '요일</i>' +
+        '<em>' + esc(r.date) + '</em></div>';
+    }
+    html += '<div class="rc-head">' +
+      '<b>' + (r.time ? esc(r.time) : '시간 미상') + '</b>' +
+      '<span class="dot"></span><span>' + esc(r.store || DATA.storeLabel) + '</span>' +
+      (r.pos ? '<span class="dot"></span><span>POS ' + esc(r.pos) + '</span>' : '') +
+      '</div>';
+
+    html += '<table class="items"><thead><tr>' +
+      '<th style="width:46%">품명</th><th class="r">단가 × 수량</th><th class="r">금액</th>' +
+      '</tr></thead><tbody>';
+
+    r.items.forEach(function(it){
+      var disc = sumDisc(it);
+      html += '<tr>' +
+        '<td><span class="it-name">' + esc(it.name) + (it.category ? '<span class="tag">' + esc(it.category) + '</span>' : '') + '</span>' +
+          (it.rawName && it.rawName !== it.name ? '<span class="it-raw">영수증 표기: ' + esc(it.rawName) + '</span>' : '') +
+          (it.note ? '<span class="it-memo">' + esc(it.note) + '</span>' : '') +
+        '</td>' +
+        '<td class="r it-unit">' + fmt(it.unitPrice) + ' × ' + it.qty + '</td>' +
+        '<td class="r it-amt">' + won(it.amount) +
+          (disc ? '<span class="it-disc">' + fmt(it.listAmount) + ' − ' + fmt(disc) +
+            ' (' + (it.discounts || []).map(function(x){ return esc(x.label || '할인'); }).join(' · ') + ')</span>' : '') +
+        '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+
+    html += '<div class="totals">';
+    if (discSum > 0){
+      html += '<div class="tot-row"><span>정가 합계</span><span>' + won(listSum) + '</span></div>';
+      html += '<div class="tot-row minus"><span>할인 합계</span><span>−' + won(discSum) + '</span></div>';
+    }
+    if (itemSum !== t.total){
+      html += '<div class="tot-row"><span>품목 합계</span><span>' + won(itemSum) + '</span></div>';
+    }
+    if (t.vat != null){
+      html += '<div class="tot-row"><span>면세 물품</span><span>' + won(t.taxFree) + '</span></div>';
+      html += '<div class="tot-row"><span>과세 물품</span><span>' + won(t.taxable) + '</span></div>';
+      html += '<div class="tot-row"><span>부가세</span><span>' + won(t.vat) + '</span></div>';
+    }
+    html += '<div class="tot-row big"><span>' + (showDate ? '소계' : '합계') + '</span><span>' + won(t.total) + '</span></div>';
+    if (itemSum !== t.total){
+      html += '<div class="tot-row warn"><span>품목 합계와 영수증 합계가 다릅니다</span><span>차액 ' +
+        (t.total - itemSum > 0 ? '+' : '−') + won(Math.abs(t.total - itemSum)) + '</span></div>';
+    }
+    html += '</div>';
+
+    if (r.payments.length){
+      html += '<div class="pay">';
+      r.payments.forEach(function(p){
+        html += '<div class="pay-row"><span>' + esc(p.method) + (p.detail ? '<i>' + esc(p.detail) + '</i>' : '') + '</span><b>' + won(p.amount) + '</b></div>';
+      });
+      if (r.change){
+        html += '<div class="pay-row minus"><span>거스름 (현금)</span><b>−' + won(r.change) + '</b></div>';
+      }
+      html += '<div class="pay-row net"><span>실결제 금액</span><b>' + won(net) + '</b></div>';
+      html += '</div>';
+    }
+
+    if (r.note){
+      html += '<div class="rc-note">메모 — ' + esc(r.note) + '</div>';
+    }
+
+    var metas = [];
+    if (!r.payments.length) metas.push('결제 정보 없음');
+    if (r.points) metas.push('신세계포인트 +' + fmt(r.points.earned) + ' (누계 ' + fmt(r.points.balance) + ')');
+    metas.push('품목 ' + r.items.length + '개 · 수량 ' + t.qtyTotal + '개');
+    html += '<div class="meta">' + metas.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>';
+
+    html += '</div>';
+    return html;
+  }
+
   function renderDetail(){
     var el = document.getElementById('detail');
-    var list = state.sel ? receiptsOfDay(state.sel) : [];
+
+    if (!state.sel){
+      renderMonthDetail(el);
+      return;
+    }
+
+    var list = receiptsOfDay(state.sel);
 
     if (!list.length){
-      el.innerHTML = '<div class="empty"><span class="em">🗓️</span>' +
-        (state.sel ? '선택한 날짜에 영수증이 없습니다.' : '날짜를 선택하면 그날 영수증 상세가 표시됩니다.') +
+      el.innerHTML = '<div class="empty"><span class="em">🗓️</span>선택한 날짜에 영수증이 없습니다.' +
         '<br>달력에서 <b>금액이 표시된 날짜</b>를 눌러 확인하세요.</div>';
       return;
     }
@@ -1258,88 +1354,40 @@
         '<div class="d-date">' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 <i>' + WD[d.getDay()] + '요일</i></div>' +
         '<div class="d-sub">' + state.sel + ' · 영수증 ' + list.length + '장</div>' +
       '</div>' +
-      '<div class="d-total"><b>' + won(dayTotal) + '</b><span>합계</span></div>' +
+      '<div class="d-total"><b>' + won(dayTotal) + '</b><span>그날 합계</span></div>' +
     '</div>';
 
-    list.forEach(function(r){
-      var paySum = r.payments.reduce(function(s, p){ return s + num(p.amount); }, 0);
-      var net = paySum - num(r.change);
-      var listSum = r.items.reduce(function(s, it){ return s + num(it.listAmount); }, 0);
-      var discSum = r.items.reduce(function(s, it){ return s + sumDisc(it); }, 0);
-      var itemSum = r.items.reduce(function(s, it){ return s + it.amount; }, 0);
-      var t = r.totals;
+    html += '<div class="d-note">같은 날짜를 한 번 더 누르면 <b>' + state.y + '년 ' + state.m + '월 전체 내역</b>으로 돌아갑니다.</div>';
 
-      html += '<div class="rc">';
-      html += '<div class="rc-head">' +
-        '<b>' + (r.time ? esc(r.time) : '시간 미상') + '</b>' +
-        '<span class="dot"></span><span>' + esc(r.store || DATA.storeLabel) + '</span>' +
-        (r.pos ? '<span class="dot"></span><span>POS ' + esc(r.pos) + '</span>' : '') +
-        '</div>';
+    list.forEach(function(r){ html += receiptCard(r, false); });
 
-      html += '<table class="items"><thead><tr>' +
-        '<th style="width:46%">품명</th><th class="r">단가 × 수량</th><th class="r">금액</th>' +
-        '</tr></thead><tbody>';
+    el.innerHTML = html;
+  }
 
-      r.items.forEach(function(it){
-        var disc = sumDisc(it);
-        html += '<tr>' +
-          '<td><span class="it-name">' + esc(it.name) + (it.category ? '<span class="tag">' + esc(it.category) + '</span>' : '') + '</span>' +
-            (it.rawName && it.rawName !== it.name ? '<span class="it-raw">영수증 표기: ' + esc(it.rawName) + '</span>' : '') +
-            (it.note ? '<span class="it-memo">' + esc(it.note) + '</span>' : '') +
-          '</td>' +
-          '<td class="r it-unit">' + fmt(it.unitPrice) + ' × ' + it.qty + '</td>' +
-          '<td class="r it-amt">' + won(it.amount) +
-            (disc ? '<span class="it-disc">' + fmt(it.listAmount) + ' − ' + fmt(disc) +
-              ' (' + (it.discounts || []).map(function(x){ return esc(x.label || '할인'); }).join(' · ') + ')</span>' : '') +
-          '</td>' +
-        '</tr>';
-      });
-      html += '</tbody></table>';
+  function renderMonthDetail(el){
+    var mr = receiptsOfMonth(state.y, state.m);
+    var monthTotal = mr.reduce(function(s, r){ return s + r.totals.total; }, 0);
 
-      html += '<div class="totals">';
-      if (discSum > 0){
-        html += '<div class="tot-row"><span>정가 합계</span><span>' + won(listSum) + '</span></div>';
-        html += '<div class="tot-row minus"><span>할인 합계</span><span>−' + won(discSum) + '</span></div>';
-      }
-      if (itemSum !== t.total){
-        html += '<div class="tot-row"><span>품목 합계</span><span>' + won(itemSum) + '</span></div>';
-      }
-      if (t.vat != null){
-        html += '<div class="tot-row"><span>면세 물품</span><span>' + won(t.taxFree) + '</span></div>';
-        html += '<div class="tot-row"><span>과세 물품</span><span>' + won(t.taxable) + '</span></div>';
-        html += '<div class="tot-row"><span>부가세</span><span>' + won(t.vat) + '</span></div>';
-      }
-      html += '<div class="tot-row big"><span>합계</span><span>' + won(t.total) + '</span></div>';
-      if (itemSum !== t.total){
-        html += '<div class="tot-row warn"><span>품목 합계와 영수증 합계가 다릅니다</span><span>차액 ' +
-          (t.total - itemSum > 0 ? '+' : '−') + won(Math.abs(t.total - itemSum)) + '</span></div>';
-      }
-      html += '</div>';
+    var html = '<div class="d-head">' +
+      '<div>' +
+        '<div class="d-date">' + state.y + '년 ' + state.m + '월 전체 내역</div>' +
+        '<div class="d-sub">' + (mr.length
+          ? '영수증 ' + mr.length + '장 · ' + shortDate(mr[0].date) +
+            (mr.length > 1 ? ' ~ ' + shortDate(mr[mr.length-1].date) : '')
+          : '등록된 영수증 없음') + '</div>' +
+      '</div>' +
+      '<div class="d-total"><b>' + (mr.length ? won(monthTotal) : '—') + '</b><span>월 합계</span></div>' +
+    '</div>';
 
-      if (r.payments.length){
-        html += '<div class="pay">';
-        r.payments.forEach(function(p){
-          html += '<div class="pay-row"><span>' + esc(p.method) + (p.detail ? '<i>' + esc(p.detail) + '</i>' : '') + '</span><b>' + won(p.amount) + '</b></div>';
-        });
-        if (r.change){
-          html += '<div class="pay-row minus"><span>거스름 (현금)</span><b>−' + won(r.change) + '</b></div>';
-        }
-        html += '<div class="pay-row net"><span>실결제 금액</span><b>' + won(net) + '</b></div>';
-        html += '</div>';
-      }
+    if (!mr.length){
+      el.innerHTML = html + '<div class="empty"><span class="em">🗓️</span>이 달에는 등록된 영수증이 없어요.' +
+        '<br>달력에서 <b>‹ ›</b>로 다른 달을 확인해 주세요.</div>';
+      return;
+    }
 
-      if (r.note){
-        html += '<div class="rc-note">메모 — ' + esc(r.note) + '</div>';
-      }
+    html += '<div class="d-note">달력에서 날짜를 누르면 그날 내역만 볼 수 있어요. 같은 날짜를 다시 누르면 이 달 전체 내역으로 돌아옵니다.</div>';
 
-      var metas = [];
-      if (!r.payments.length) metas.push('결제 정보 없음');
-      if (r.points) metas.push('신세계포인트 +' + fmt(r.points.earned) + ' (누계 ' + fmt(r.points.balance) + ')');
-      metas.push('품목 ' + r.items.length + '개 · 수량 ' + t.qtyTotal + '개');
-      html += '<div class="meta">' + metas.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>';
-
-      html += '</div>';
-    });
+    mr.forEach(function(r){ html += receiptCard(r, true); });
 
     el.innerHTML = html;
   }
@@ -1601,7 +1649,7 @@
      events
      ========================================================= */
   function selectDate(ds){
-    state.sel = ds;
+    state.sel = (state.sel === ds) ? null : ds;
     renderCal();
     renderDetail();
     if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches){
@@ -1618,8 +1666,7 @@
     if (m < 1){ m = 12; y--; }
     if (m > 12){ m = 1; y++; }
     state.y = y; state.m = m;
-    var mr = receiptsOfMonth(y, m);
-    state.sel = mr.length ? mr[mr.length - 1].date : null;
+    state.sel = null;
     renderAll();
   }
 
@@ -1635,14 +1682,15 @@
     if (!R.length) return;
     var last = R[R.length - 1];
     var d = parseYmd(last.date);
-    state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+    var already = (state.y === d.getFullYear() && state.m === d.getMonth() + 1 && state.sel === last.date);
+    state.y = d.getFullYear(); state.m = d.getMonth() + 1;
+    state.sel = already ? null : last.date;
     renderAll();
   });
 
   document.getElementById('thisMonthBtn').addEventListener('click', function(){
     state.y = TODAY.getFullYear(); state.m = TODAY.getMonth() + 1;
-    var mr = receiptsOfMonth(state.y, state.m);
-    state.sel = mr.length ? mr[mr.length - 1].date : null;
+    state.sel = null;
     renderAll();
   });
 
@@ -1714,9 +1762,9 @@
     if (R.length){
       var last = R[R.length - 1];
       var d = parseYmd(last.date);
-      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = last.date;
+      state.y = d.getFullYear(); state.m = d.getMonth() + 1; state.sel = null;
     } else {
-      state.y = TODAY.getFullYear(); state.m = TODAY.getMonth() + 1;
+      state.y = TODAY.getFullYear(); state.m = TODAY.getMonth() + 1; state.sel = null;
     }
     renderAll();
   })();
