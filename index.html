@@ -200,6 +200,8 @@
   .rows{display:grid;gap:6px}
   .ihead,.irow{display:grid;grid-template-columns:1.5fr 52px 88px 74px 1.1fr 84px 24px;gap:6px;align-items:center}
   .ihead{font-size:10.5px;color:#a3aea8;padding:0 2px}
+  .icell{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .icap{display:none;font-size:10px;color:#a3aea8;font-weight:600;padding-left:2px}
   .irow input{font:inherit;font-weight:600;font-size:12.5px;color:#1f2a26;padding:7px 8px;border:1px solid #e6eee8;border-radius:9px;background:#fdfefd;width:100%;min-width:0}
   .irow input:focus{outline:2px solid #cfeee1;outline-offset:0;border-color:#8fd0b8;background:#fff}
   .irow .i-amt{font-size:12.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -273,8 +275,9 @@
     .m-foot{padding:10px 14px;border-radius:0 0 16px 16px}
     .f-grid{grid-template-columns:1fr}
     .ihead{display:none}
-    .irow{grid-template-columns:1fr 1fr;gap:5px;padding:8px;border:1px solid #eef4f0;border-radius:11px;background:#fcfdfc}
-    .irow .i-name{grid-column:1/-1}
+    .irow{grid-template-columns:1fr 1fr;gap:5px;padding:9px 9px 8px;border:1px solid #eef4f0;border-radius:11px;background:#fcfdfc}
+    .icap{display:block}
+    .irow .i-name-cell{grid-column:1/-1}
     .irow .i-amt{grid-column:1/2;text-align:left;padding-top:2px}
     .m-actions .btn{padding:8px 12px}
   }
@@ -1549,11 +1552,16 @@
     var html = '<div class="ihead"><span>품목명</span><span>수량</span><span>단가</span><span>할인</span><span>비고/할인명</span><span style="text-align:right">실구매가</span><span></span></div>';
     form.items.forEach(function(it, i){
       html += '<div class="irow" data-i="' + i + '">' +
-        '<input class="i-name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '" placeholder="예: 초밥세트32P" aria-label="' + (i+1) + '번째 품목명">' +
-        '<input class="i-qty" data-i="' + i + '" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(it.qty) + '" aria-label="수량">' +
-        '<input class="i-unit" data-i="' + i + '" data-f="unitPrice" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.unitPrice) + '" aria-label="단가">' +
-        '<input class="i-disc" data-i="' + i + '" data-f="discount" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.discount) + '" aria-label="할인액">' +
-        '<input class="i-note" data-i="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="예: IRC 할인" aria-label="비고">' +
+        '<label class="icell i-name-cell"><span class="icap">품목명</span>' +
+          '<input class="i-name" data-i="' + i + '" data-f="name" value="' + esc(it.name) + '" placeholder="예: 초밥세트32P" aria-label="' + (i+1) + '번째 품목명"></label>' +
+        '<label class="icell"><span class="icap">수량</span>' +
+          '<input class="i-qty" data-i="' + i + '" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(it.qty) + '" aria-label="수량"></label>' +
+        '<label class="icell"><span class="icap">단가</span>' +
+          '<input class="i-unit" data-i="' + i + '" data-f="unitPrice" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.unitPrice) + '" aria-label="단가"></label>' +
+        '<label class="icell"><span class="icap">할인</span>' +
+          '<input class="i-disc" data-i="' + i + '" data-f="discount" type="number" min="0" step="1" inputmode="numeric" value="' + esc(it.discount) + '" aria-label="할인액"></label>' +
+        '<label class="icell"><span class="icap">비고/할인명</span>' +
+          '<input class="i-note" data-i="' + i + '" data-f="note" value="' + esc(it.note) + '" placeholder="예: IRC 할인" aria-label="비고"></label>' +
         '<span class="i-amt" id="f-amt-' + i + '">' + won(rowAmount(it)) + '</span>' +
         '<button class="i-del" type="button" data-act="del-item" data-i="' + i + '" aria-label="이 품목 삭제">×</button>' +
       '</div>';
