@@ -74,12 +74,13 @@
   .cal-actions{display:flex;gap:6px;margin:9px 0 8px;flex-wrap:wrap}
   .chip{font:inherit;font-size:11.5px;color:#0f8b6d;background:#eff8f4;border:1px solid #d6ebe2;border-radius:999px;padding:4px 10px;cursor:pointer;transition:.15s;-webkit-appearance:none;appearance:none}
   .chip:hover{background:#e5f5ee;border-color:#b9dfd0}
-  /* 달력 색상 범례 (마트 / 배달) */
+  /* 달력 색상 범례 (마트 / 배달 / 외식) */
   .cal-legend{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:-2px 0 9px;font-size:11px;line-height:1.5;color:#6d7c74}
   .cal-legend .lg{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#41524a;white-space:nowrap}
   .cal-legend .lg i{width:10px;height:10px;border-radius:3px;display:block;flex:0 0 auto}
   .cal-legend .lg.mart i{background:#0f8b6d}
   .cal-legend .lg.deli i{background:#e07a1f}
+  .cal-legend .lg.dine i{background:#7a5cc4}
   .cal-legend .lg b{font-weight:800;color:#1f2a26;font-variant-numeric:tabular-nums}
   .cal-legend .note{color:#93a09a;font-size:10.5px}
   .weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:2px 0 6px;font-size:11px;color:#93a09a;text-align:center;font-weight:600}
@@ -95,6 +96,7 @@
   .mk{display:inline-block;max-width:100%;padding:1px 5px;border-radius:7px;font-size:9.5px;font-weight:800;line-height:1.35;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
   .mk.mart{color:#0b6a55;background:#e2f5ec;box-shadow:inset 0 0 0 1px #cdeade}
   .mk.deli{color:#a54c07;background:#fdecd8;box-shadow:inset 0 0 0 1px #f7d9b4}
+  .mk.dine{color:#4f37a0;background:#efeafc;box-shadow:inset 0 0 0 1px #dbd0f6}
   .day.has{background:#fff;border-color:#dcebe4;box-shadow:0 1px 2px rgba(15,139,109,.07);color:#1f2a26;cursor:pointer;transition:.15s}
   .day.has:hover{border-color:#9fd3c1;background:#fbfffd;transform:translateY(-1px)}
   .day:focus-visible,.navbtn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid #0f8b6d;outline-offset:2px}
@@ -103,6 +105,7 @@
   .day.sel .num{color:#fff}
   .day.sel .mk.mart{background:#e6fff4;color:#075442;box-shadow:none}
   .day.sel .mk.deli{background:#fff3e4;color:#8c3e04;box-shadow:none}
+  .day.sel .mk.dine{background:#f7f2ff;color:#3f2889;box-shadow:none}
   .day.sel.sun .num,.day.sel.sat .num{color:#fff}
   .day.today::after{content:"";position:absolute;top:7px;right:7px;width:5px;height:5px;border-radius:50%;background:#eaa63c}
   .day.sel.today::after{background:#ffd88a}
@@ -125,6 +128,7 @@
   .ktag{display:inline-flex;align-items:center;font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;letter-spacing:-.01em;flex:0 0 auto}
   .ktag.mart{color:#0b6a55;background:#e2f5ec}
   .ktag.deli{color:#a54c07;background:#fdecd8}
+  .ktag.dine{color:#4f37a0;background:#efeafc}
   .rc-actions{margin-left:auto;display:inline-flex;gap:5px}
   table.items{width:100%;border-collapse:collapse;font-size:13px}
   table.items th{font-weight:600;color:#93a09a;font-size:11px;text-align:left;padding:0 0 6px;border-bottom:1px solid #eef3ef;letter-spacing:-.01em}
@@ -399,10 +403,10 @@
 <script id="mart-data" type="application/json">
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-06",
   "currency": "KRW",
   "storeLabel": "코스트코 · 트레이더스 · 이마트 · 쿠팡이츠",
-  "storeNote": "코스트코 영수증은 상호가 '코스트코코리아 천안점'으로 표기됨. 2026년 11월 두 건은 상호 표기가 없어 품목 접두어 'TS'와 신세계포인트 적립으로 트레이더스 계열 매장 거래로 확인. 2026-12-02 한 건은 쿠팡이츠 배달 주문(탕참 탕수육참잘하는집 신안부성점) 영수증.",
+  "storeNote": "코스트코 영수증은 상호가 '코스트코코리아 천안점'으로 표기됨. 2026년 11월 두 건은 상호 표기가 없어 품목 접두어 'TS'와 신세계포인트 적립으로 트레이더스 계열 매장 거래로 확인. 2026-12-02 한 건은 쿠팡이츠 배달 주문(탕참 탕수육참잘하는집 신안부성점) 영수증. 2026-12-06 한 건은 현대카드 승인 알림으로 확인한 외식 결제(박승광해물칼국수 성성점).",
   "howToAdd": "이 대시보드는 공유용 읽기 전용 화면입니다. 새로 받은 영수증 사진은 대시보드 상단의 '📤 영수증 보내기'로 카카오톡·메일로 보내면 반영됩니다. name(정규화 품목명)이 같으면 같은 품목으로 묶여 가격이 비교됩니다.",
   "receipts": [
     {
@@ -1071,6 +1075,39 @@
         }
       ],
       "note": "쿠폰 할인 2,500원(CPN 26302) 반영 · 총 판매 상품수 7"
+    },
+    {
+      "id": "20261206-1137-parkseung-haemul-kalguksu",
+      "date": "2026-12-06",
+      "time": "11:37",
+      "store": "박승광해물칼국수 성성점",
+      "kind": "dining",
+      "sourceImage": "attachments/2026-12-06/Screenshot_20261206_212443_Google Play Store-1acb74c6080d449d8116d7893935e364.jpg",
+      "items": [
+        {
+          "rawName": "조개칼국수 2인",
+          "name": "조개칼국수",
+          "category": "외식",
+          "unitPrice": 11000,
+          "qty": 2,
+          "listAmount": 22000,
+          "discounts": [],
+          "amount": 22000
+        }
+      ],
+      "totals": {
+        "itemCount": 1,
+        "qtyTotal": 2,
+        "total": 22000
+      },
+      "payments": [
+        {
+          "method": "현대코스트코카드",
+          "amount": 22000,
+          "detail": "일시불"
+        }
+      ],
+      "note": "현대카드 승인 알림(일시불)으로 확인 · 주문표 사진에서 조개칼국수 2인 확인"
     }
   ]
 }
@@ -1136,7 +1173,8 @@
     return d.reduce(function(a, x){ return a + num(x.amount); }, 0);
   }
 
-  /* ---------- 마트 / 배달 구분 ---------- */
+  /* ---------- 마트 / 배달 / 외식 구분 ---------- */
+  var KINDS = ['mart', 'delivery', 'dining'];
   function inferKind(r){
     var s = String((r && r.store) || '') + ' ' + String((r && r.shortStore) || '');
     if (/쿠팡이츠|배달의민족|배민|요기요|똑겨요|배달/.test(s)) return 'delivery';
@@ -1147,11 +1185,18 @@
     });
     return hit ? 'delivery' : 'mart';
   }
-  function kindOf(r){ return (r && r.kind === 'delivery') ? 'delivery' : 'mart'; }
-  function kindCls(k){ return k === 'delivery' ? 'deli' : 'mart'; }
-  function kindLabel(k){ return k === 'delivery' ? '배달' : '마트'; }
+  function kindOf(r){ var k = r && r.kind; return (k === 'delivery' || k === 'dining') ? k : 'mart'; }
+  function kindCls(k){ return k === 'delivery' ? 'deli' : (k === 'dining' ? 'dine' : 'mart'); }
+  function kindLabel(k){ return k === 'delivery' ? '배달' : (k === 'dining' ? '외식' : '마트'); }
+  function kindMixText(list, unit){
+    unit = unit || '회';
+    var kt = kindTotals(list);
+    return KINDS.filter(function(k){ return kt[k].count; })
+      .map(function(k){ return kindLabel(k) + ' ' + kt[k].count + unit; })
+      .join(' · ');
+  }
   function kindTotals(list){
-    var out = { mart: { total: 0, count: 0 }, delivery: { total: 0, count: 0 } };
+    var out = { mart: { total: 0, count: 0 }, delivery: { total: 0, count: 0 }, dining: { total: 0, count: 0 } };
     (list || []).forEach(function(r){
       var k = kindOf(r);
       out[k].total += num(r.totals && r.totals.total);
@@ -1190,7 +1235,7 @@
       r.date = String(r.date || '').slice(0,10);
       r.time = r.time ? String(r.time).slice(0,5) : '';
       r.store = r.store ? String(r.store) : '';
-      r.kind = (r.kind === 'mart' || r.kind === 'delivery') ? r.kind : inferKind(r);
+      r.kind = (r.kind === 'mart' || r.kind === 'delivery' || r.kind === 'dining') ? r.kind : inferKind(r);
       r.items = (r.items && r.items.length !== undefined) ? r.items : [];
       r.items.forEach(function(it){
         it.name = String(it.name || it.rawName || '품목');
@@ -1359,7 +1404,7 @@
       '<div class="k">이용 횟수</div>' +
       '<div class="v">' + mr.length + '<small>회</small></div>' +
       '<div class="m">' + (mr.length
-        ? (kt.delivery.count ? '마트 ' + kt.mart.count + '회 · 배달 ' + kt.delivery.count + '회' : '회당 평균 ' + won(monthTotal / mr.length))
+        ? (KINDS.filter(function(k){ return kt[k].count; }).length > 1 ? kindMixText(mr, '회') : '회당 평균 ' + won(monthTotal / mr.length))
         : '이 달 이용 없음') + '</div></div>';
 
     var avgTxt, avgCls = '';
@@ -1384,14 +1429,15 @@
     var el = document.getElementById('calLegend');
     if (!el) return;
     var kt = kindTotals(mr);
+    var present = KINDS.filter(function(k){ return kt[k].count; });
     var note;
     if (!mr.length) note = '이 달에는 지출 기록이 없어요';
-    else if (kt.mart.count && kt.delivery.count) note = '날짜 칸 색으로 마트·배달 구분';
-    else if (kt.delivery.count) note = '이 달은 배달 지출만 있어요';
-    else note = '이 달은 마트 지출만 있어요';
+    else if (present.length > 1) note = '날짜 칸 색으로 ' + present.map(kindLabel).join('·') + ' 구분';
+    else note = '이 달은 ' + kindLabel(present[0]) + ' 지출만 있어요';
     el.innerHTML =
-      '<span class="lg mart"><i></i>마트 <b>' + kt.mart.count + '건</b></span>' +
-      '<span class="lg deli"><i></i>배달 <b>' + kt.delivery.count + '건</b></span>' +
+      KINDS.map(function(k){
+        return '<span class="lg ' + kindCls(k) + '"><i></i>' + kindLabel(k) + ' <b>' + kt[k].count + '건</b></span>';
+      }).join('') +
       '<span class="note">' + note + '</span>';
   }
 
@@ -1419,7 +1465,7 @@
       if (rr.length){
         var kt = kindTotals(rr);
         var chips = [];
-        ['mart', 'delivery'].forEach(function(k){
+        ['mart', 'delivery', 'dining'].forEach(function(k){
           if (!kt[k].count) return;
           chips.push('<span class="mk ' + kindCls(k) + '" title="' + kindLabel(k) + ' ' + kt[k].count + '건 ' + won(kt[k].total) + '">' +
             chipAmt(kt[k].total) + '</span>');
@@ -1573,8 +1619,8 @@
     var d = parseYmd(state.sel);
     var dayTotal = list.reduce(function(s, r){ return s + r.totals.total; }, 0);
     var dkt = kindTotals(list);
-    var kindMix = (dkt.mart.count && dkt.delivery.count)
-      ? ' (마트 ' + dkt.mart.count + ' · 배달 ' + dkt.delivery.count + ')' : '';
+    var kindsPresent = KINDS.filter(function(k){ return dkt[k].count; });
+    var kindMix = kindsPresent.length > 1 ? ' (' + kindMixText(list, '건') + ')' : '';
 
     var html = '<div class="d-head">' +
       '<div>' +
@@ -1594,13 +1640,16 @@
   function renderMonthDetail(el){
     var mr = receiptsOfMonth(state.y, state.m);
     var monthTotal = mr.reduce(function(s, r){ return s + r.totals.total; }, 0);
+    var mkt = kindTotals(mr);
+    var monthMix = (mr.length && KINDS.filter(function(k){ return mkt[k].count; }).length > 1)
+      ? ' (' + kindMixText(mr, '건') + ')' : '';
 
     var html = '<div class="d-head">' +
       '<div>' +
         '<div class="d-date">' + state.y + '년 ' + state.m + '월 전체 내역</div>' +
         '<div class="d-sub">' + (mr.length
           ? '영수증 ' + mr.length + '장 · ' + shortDate(mr[0].date) +
-            (mr.length > 1 ? ' ~ ' + shortDate(mr[mr.length-1].date) : '')
+            (mr.length > 1 ? ' ~ ' + shortDate(mr[mr.length-1].date) : '') + monthMix
           : '등록된 영수증 없음') + '</div>' +
       '</div>' +
       '<div class="d-total"><b>' + (mr.length ? won(monthTotal) : '—') + '</b><span>월 합계</span></div>' +
