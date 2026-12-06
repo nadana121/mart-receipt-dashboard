@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f8b6d">
-<title>마트 영수증 달력 · 지출 대시보드</title>
+<title>생활비 캘린더 · 지출 대시보드</title>
 <style>
   *{box-sizing:border-box}
   [hidden]{display:none !important}
@@ -308,7 +308,7 @@
 
   <header class="top">
     <div>
-      <h1>🧾 마트 영수증 달력</h1>
+      <h1>🧾 생활비 캘린더</h1>
       <p class="sub" id="topSub">불러오는 중…</p>
     </div>
     <div class="top-file">데이터 <code>mart-receipts.json</code></div>
@@ -325,7 +325,7 @@
     <div class="sh-head">
       <div>
         <div class="sh-title" id="shTitle">📤 영수증 보내기</div>
-        <div class="sh-sub">새로 받은 마트 영수증 사진을 보내면 대시보드에 반영됩니다.</div>
+        <div class="sh-sub">새로 받은 영수증 사진을 보내면 대시보드에 반영됩니다.</div>
       </div>
       <button class="iconbtn" data-act="share-close" type="button" aria-label="닫기">✕</button>
     </div>
@@ -1907,7 +1907,7 @@
       syncShareUI();
       return;
     }
-    var payload = { title: '마트 영수증', text: '대시보드 업데이트용 마트 영수증', files: shareFiles };
+    var payload = { title: '생활비 영수증', text: '대시보드 업데이트용 생활비 영수증', files: shareFiles };
     try {
       navigator.share(payload).then(function(){
         toast('공유 창을 닫았습니다 · 카톡이나 메일에서 전송을 마쳐 주세요');
@@ -1923,7 +1923,7 @@
 
   function mailShare(){
     var url = 'mailto:?subject=' +
-      encodeURIComponent('[마트영수증] 새 영수증') + '&body=' +
+      encodeURIComponent('[생활비영수증] 새 영수증') + '&body=' +
       encodeURIComponent('영수증 사진을 첨부해 주세요.');
     shareErr('');
     try {
