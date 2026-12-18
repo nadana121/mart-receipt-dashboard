@@ -19,6 +19,7 @@
     --sat:#1B5FA8;
     --danger:#B3261E;
     --ok:#1B6B3A;
+    --line:rgb(17 18 20 / .12);
     --r-card:20px;
     --r-in:12px;
   }
@@ -35,6 +36,7 @@
       --sat:#8FC0F0;
       --danger:#F2938C;
       --ok:#8FD3A8;
+      --line:rgb(255 255 255 / .16);
     }
   }
 
@@ -96,13 +98,21 @@
   .net.warn::before{background:var(--danger)}
 
   /* family chips */
-  .members{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px;padding:0;min-width:0}
+  .members{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px;padding:0;min-width:0}
   .chip{
-    display:inline-flex;align-items:center;
-    height:34px;padding:0 13px;border-radius:999px;
-    background:var(--card);font-size:14px;font-weight:500;letter-spacing:-.01em;
-    white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;
+    min-height:44px;padding:0 14px;border-radius:999px;
+    border:1.5px solid var(--line);background:var(--card);
+    color:var(--text);font:inherit;font-size:14px;font-weight:500;letter-spacing:-.01em;
+    white-space:nowrap;cursor:pointer;
+    transition:background .12s ease-out,color .12s ease-out,border-color .12s ease-out,transform .12s ease-out;
   }
+  .chip:active{transform:scale(.97)}
+  .chip:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .chip[aria-pressed="true"]{background:var(--key);color:var(--on-key);border-color:var(--key);font-weight:700}
+  .chip[aria-pressed="true"] .cdot{box-shadow:0 0 0 1.5px var(--on-key)}
+  .chip-none{color:var(--quiet)}
+  .chip-none[aria-pressed="true"]{color:var(--on-key)}
 
   /* cards */
   .card{
@@ -181,6 +191,44 @@
   .pill{gap:6px;padding:0 12px 0 10px}
   .pill .cdot{width:9px;height:9px}
   .pill[aria-pressed="true"] .cdot{box-shadow:0 0 0 1.5px var(--on-key)}
+
+  /* search bar + results */
+  .search{position:relative;margin:0 0 16px;min-width:0}
+  .search-box{
+    display:flex;align-items:center;gap:4px;min-height:48px;padding:0 4px 0 14px;
+    border-radius:999px;background:var(--card);border:1.5px solid var(--line);
+    transition:border-color .12s ease-out;
+  }
+  .search-box:focus-within{border-color:var(--key)}
+  .search-input{
+    flex:1;min-width:0;min-height:44px;padding:0 4px;border:0;border-radius:10px;
+    background:none;color:var(--text);font:inherit;font-size:16px;font-weight:500;
+  }
+  .search-input::placeholder{color:var(--quiet);font-weight:400}
+  .search-input:focus{outline:none}
+  .search-clear{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;
+    background:none;color:var(--quiet);font:inherit;font-size:22px;line-height:1;font-weight:500;
+    cursor:pointer;transition:transform .12s ease-out,color .12s ease-out;
+  }
+  .search-clear:active{transform:scale(.94)}
+  .search-clear:focus-visible{outline:2px solid var(--key);outline-offset:-3px}
+  .sres{padding:14px 12px 10px}
+  .sres-list{display:flex;flex-direction:column;min-width:0}
+  .srow{
+    display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;
+    padding:8px 6px;border:0;border-radius:12px;background:none;
+    color:var(--text);font:inherit;text-align:left;cursor:pointer;min-width:0;
+    transition:background .12s ease-out;
+  }
+  .srow:active{background:var(--fill)}
+  .srow:focus-visible{outline:2px solid var(--key);outline-offset:-2px}
+  .srow-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--quiet)}
+  .srow-date{font-weight:700}
+  .srow-main{display:flex;align-items:center;gap:6px;min-width:0}
+  .srow-title{flex:1;min-width:0;font-size:15px;line-height:1.4;font-weight:500;overflow-wrap:break-word}
+  .srow .tag{flex:0 0 auto}
 
   /* month / year sheet */
   .sheet-back{
@@ -336,6 +384,9 @@
 
   @media (hover:hover){
     .btn:hover{opacity:.86}
+    .chip:not([aria-pressed="true"]):hover{border-color:var(--quiet)}
+    .search-clear:hover{color:var(--text)}
+    .srow:hover{background:var(--fill)}
     .act:hover{color:var(--text)}
     .act.danger:hover{color:var(--danger)}
     .pill:hover{opacity:.86}
@@ -359,7 +410,21 @@
     <p class="sub"><span>우리 가족 일정과 노트</span><span class="net" id="net" aria-live="polite"></span></p>
   </header>
 
-  <div class="members" id="members" aria-label="가족 구성원"></div>
+  <div class="members" id="members" aria-label="가족 구성원 필터"></div>
+
+  <div class="search" role="search">
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="일정·노트 검색" aria-label="일정·노트 검색" autocomplete="off" enterkeyhint="search" maxlength="60">
+      <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기" hidden>×</button>
+    </div>
+  </div>
+
+  <section class="card sres" id="searchRes" aria-label="검색된 일정" hidden>
+    <div class="sec-head">
+      <div class="sec-title"><h2>검색된 일정</h2><span class="count" id="searchCount"></span></div>
+    </div>
+    <div class="sres-list" id="searchList"></div>
+  </section>
 
   <div class="cols">
     <section class="card cal" aria-label="달력">
@@ -645,6 +710,8 @@
   var evtForm = null;   /* {mode:'add'} | {mode:'edit', id} */
   var noteForm = null;  /* {mode:'add'} | {mode:'edit', id} */
   var confirmId = null; /* 'evt:<id>' | 'note:<id>' */
+  var personFilter = ''; /* '' | 가족 이름 | '__none__'(공용) */
+  var searchRaw = '';
   var doneOpen = (function(){
     try { return sessionStorage.getItem(OPEN_KEY) === '1'; } catch (e){ return false; }
   })();
@@ -657,12 +724,58 @@
   var evDate = document.getElementById('evDate');
   var evCount = document.getElementById('evCount');
   var noteCount = document.getElementById('noteCount');
+  var searchInput = document.getElementById('searchInput');
+  var searchClear = document.getElementById('searchClear');
+  var searchRes = document.getElementById('searchRes');
+  var searchCount = document.getElementById('searchCount');
+  var searchList = document.getElementById('searchList');
+  var evtSection = document.querySelector('section[aria-label="일정"]');
+
+  /* ---------- filters ---------- */
+  function normQ(){ return searchRaw.trim().toLowerCase(); }
+  function filtering(){ return !!personFilter || normQ().length > 0; }
+  function whoMatch(who){
+    if (!personFilter) return true;
+    if (personFilter === '__none__') return !who;
+    return who === personFilter;
+  }
+  function evtQueryMatch(e){
+    var q = normQ();
+    if (!q) return true;
+    var hay = [e.title || '', e.t || '', e.t ? fmtTime(e.t) : '종일', e.who || ''].join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+  function noteQueryMatch(n){
+    var q = normQ();
+    if (!q) return true;
+    return ((n.text || '') + ' ' + (n.who || '')).toLowerCase().indexOf(q) !== -1;
+  }
+  function evtPass(e){ return whoMatch(e.who || '') && evtQueryMatch(e); }
+  function notePass(n){ return whoMatch(n.who || '') && noteQueryMatch(n); }
+  function fmtDateFull(ds){
+    var p = parseYmd(ds);
+    var dow = WEEK[new Date(p.y, p.m-1, p.d).getDay()];
+    return p.y + '년 ' + p.m + '월 ' + p.d + '일 (' + dow + ')';
+  }
 
   /* ---------- data helpers ---------- */
   function eventsOn(ds){
     var out = [];
-    events.forEach(function(e){ if (e.d === ds) out.push(e); });
+    events.forEach(function(e){ if (e.d === ds && evtPass(e)) out.push(e); });
     out.sort(function(a,b){
+      var ta = a.t || '99:99';
+      var tb = b.t || '99:99';
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return (a.c || 0) - (b.c || 0);
+    });
+    return out;
+  }
+
+  function allPassedEvents(){
+    var out = [];
+    events.forEach(function(e){ if (evtPass(e)) out.push(e); });
+    out.sort(function(a,b){
+      if (a.d !== b.d) return a.d < b.d ? -1 : 1;
       var ta = a.t || '99:99';
       var tb = b.t || '99:99';
       if (ta !== tb) return ta < tb ? -1 : 1;
@@ -675,17 +788,29 @@
   function renderMembers(){
     var box = document.getElementById('members');
     box.textContent = '';
-    MEMBERS.forEach(function(name){
-      var chip = el('span','chip');
-      chip.appendChild(colorDot(name));
-      chip.appendChild(document.createTextNode(name));
+    var items = MEMBERS.map(function(name){ return { key:name, label:name }; });
+    items.push({ key:'__none__', label:'공용' });
+    items.forEach(function(it){
+      var chip = el('button', 'chip' + (it.key === '__none__' ? ' chip-none' : ''));
+      chip.type = 'button';
+      chip.setAttribute('data-who', it.key);
+      chip.setAttribute('aria-pressed', personFilter === it.key ? 'true' : 'false');
+      chip.appendChild(colorDot(it.key === '__none__' ? '' : it.key));
+      chip.appendChild(document.createTextNode(it.label));
+      chip.addEventListener('click', function(){
+        personFilter = (personFilter === it.key) ? '' : it.key;
+        confirmId = null;
+        render();
+      });
       box.appendChild(chip);
     });
-    var none = el('span','chip chip-none');
-    none.appendChild(colorDot(''));
-    none.appendChild(document.createTextNode('공용'));
-    none.setAttribute('aria-label','담당 없는 공용 일정');
-    box.appendChild(none);
+  }
+  function syncMembers(){
+    var box = document.getElementById('members');
+    for (var i = 0; i < box.children.length; i++){
+      var c = box.children[i];
+      c.setAttribute('aria-pressed', c.getAttribute('data-who') === personFilter ? 'true' : 'false');
+    }
   }
 
   /* ---------- calendar ---------- */
@@ -927,7 +1052,7 @@
       }
     });
     if (!list.length && !(evtForm && evtForm.mode === 'add')){
-      evtList.appendChild(emptyLi(sel ? '이 날짜에 일정이 없어요' : '날짜를 선택해 주세요'));
+      evtList.appendChild(emptyLi(filtering() ? '조건에 맞는 일정이 없어요' : (sel ? '이 날짜에 일정이 없어요' : '날짜를 선택해 주세요')));
     }
   }
 
@@ -973,6 +1098,50 @@
     } else {
       fallback();
     }
+  }
+
+  /* ---------- search results ---------- */
+  function jumpToDate(ds){
+    if (!ds) return;
+    var p = parseYmd(ds);
+    view = { y:p.y, m:p.m-1 };
+    sel = ds;
+    evtForm = null;
+    confirmId = null;
+    render();
+    try { evtSection.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e){}
+  }
+  function renderSearch(){
+    var q = normQ();
+    if (!q){
+      searchRes.hidden = true;
+      searchList.textContent = '';
+      searchCount.textContent = '';
+      return;
+    }
+    searchRes.hidden = false;
+    searchList.textContent = '';
+    var list = allPassedEvents();
+    searchCount.textContent = list.length ? list.length + '개' : '';
+    if (!list.length){
+      searchList.appendChild(el('div','empty-row','조건에 맞는 일정이 없어요'));
+      return;
+    }
+    list.forEach(function(ev){
+      var b = el('button','srow');
+      b.type = 'button';
+      b.setAttribute('data-date', ev.d);
+      var top = el('div','srow-top');
+      top.appendChild(el('span','srow-date', fmtDateFull(ev.d)));
+      top.appendChild(el('span','srow-time', ev.t ? fmtTime(ev.t) : '종일'));
+      b.appendChild(top);
+      var main = el('div','srow-main');
+      main.appendChild(el('span','srow-title', ev.title));
+      if (ev.who) main.appendChild(colorTag(ev.who));
+      b.appendChild(main);
+      b.addEventListener('click', function(){ jumpToDate(ev.d); });
+      searchList.appendChild(b);
+    });
   }
 
   /* ---------- note form ---------- */
@@ -1113,7 +1282,7 @@
   function renderNotes(){
     noteList.textContent = '';
     var all = [];
-    notes.forEach(function(n){ all.push(n); });
+    notes.forEach(function(n){ if (notePass(n)) all.push(n); });
     var open = all.filter(function(n){ return !n.done; })
       .sort(function(a,b){ return (b.c || 0) - (a.c || 0); });
     var closed = all.filter(function(n){ return n.done; })
@@ -1135,7 +1304,7 @@
       }
     });
     if (!open.length && !(noteForm && noteForm.mode === 'add')){
-      noteList.appendChild(emptyLi(loaded ? '아직 노트가 없어요' : '노트를 불러오는 중이에요'));
+      noteList.appendChild(emptyLi(!loaded ? '노트를 불러오는 중이에요' : (filtering() ? '조건에 맞는 노트가 없어요' : '아직 노트가 없어요')));
     }
 
     doneWrap.textContent = '';
@@ -1168,7 +1337,9 @@
 
   /* ---------- render ---------- */
   function render(){
+    syncMembers();
     renderCalendar();
+    renderSearch();
     renderEvents();
     renderNotes();
   }
@@ -1329,6 +1500,30 @@
     confirmId = null;
     render();
     try { noteList.scrollIntoView({ block:'nearest' }); } catch (e){}
+  });
+
+  searchInput.addEventListener('input', function(){
+    searchRaw = searchInput.value;
+    searchClear.hidden = searchRaw.length === 0;
+    confirmId = null;
+    render();
+  });
+  searchInput.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && searchInput.value){
+      searchRaw = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+      confirmId = null;
+      render();
+    }
+  });
+  searchClear.addEventListener('click', function(){
+    searchRaw = '';
+    searchInput.value = '';
+    searchClear.hidden = true;
+    confirmId = null;
+    render();
+    try { searchInput.focus(); } catch (e){}
   });
 
   document.addEventListener('visibilitychange', function(){
