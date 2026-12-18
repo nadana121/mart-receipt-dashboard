@@ -37,6 +37,28 @@
       --ok:#8FD3A8;
     }
   }
+
+  /* person colors (light / dark) */
+  :root{
+    --c-mom:#D93B3B;
+    --c-me:#2F6BFF;
+    --c-kkong:#1E8E4E;
+    --c-rah:#C07800;
+    --c-hye:#7B4BD6;
+    --c-snuk:#C22E86;
+    --c-none:#7A818B;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --c-mom:#FF8F8A;
+      --c-me:#8AB0FF;
+      --c-kkong:#63D394;
+      --c-rah:#F0C055;
+      --c-hye:#BFA0FF;
+      --c-snuk:#F58CCB;
+      --c-none:#9AA1AC;
+    }
+  }
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;
@@ -96,7 +118,16 @@
 
   /* calendar head */
   .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 8px}
-  .cal-head h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .month-btn{
+    display:inline-flex;align-items:center;gap:5px;
+    min-height:44px;padding:0 8px;margin-left:-8px;
+    border:0;border-radius:12px;background:none;color:var(--text);
+    font:inherit;font-size:16px;font-weight:700;letter-spacing:-.01em;
+    cursor:pointer;transition:background .12s ease-out,transform .12s ease-out;
+  }
+  .month-btn:active{transform:scale(.98)}
+  .month-btn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .month-btn .caret{font-size:10px;line-height:1;color:var(--quiet);transform:translateY(1px)}
   .cal-nav{display:flex;gap:6px}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;
@@ -132,9 +163,66 @@
   .cell.today{background:var(--fill)}
   .cell.sel{background:var(--key)}
   .cell.sel .num{color:var(--on-key);font-weight:700}
-  .dots{display:flex;gap:3px;height:5px;align-items:center}
-  .dot{width:5px;height:5px;border-radius:50%;background:var(--key);opacity:.45}
-  .cell.sel .dot{background:var(--on-key);opacity:.85}
+  .dots{display:flex;gap:3px;height:8px;align-items:center;justify-content:center;min-width:0}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--c-none);flex:0 0 auto}
+  .dot.more{
+    width:auto;height:auto;border-radius:0;background:none;flex:0 0 auto;
+    font-size:9px;line-height:1;font-weight:700;letter-spacing:0;color:var(--quiet);
+  }
+  .cell.sel .dot{box-shadow:0 0 0 1px var(--on-key)}
+  .cell.sel .dot.more{color:var(--on-key);opacity:.85;box-shadow:none}
+
+  /* person color dots */
+  .chip{gap:6px}
+  .cdot{width:8px;height:8px;border-radius:50%;background:var(--c-none);flex:0 0 auto}
+  .chip .cdot{width:9px;height:9px}
+  .chip-none{color:var(--quiet)}
+  .tag{gap:5px}
+  .pill{gap:6px;padding:0 12px 0 10px}
+  .pill .cdot{width:9px;height:9px}
+  .pill[aria-pressed="true"] .cdot{box-shadow:0 0 0 1.5px var(--on-key)}
+
+  /* month / year sheet */
+  .sheet-back{
+    position:fixed;inset:0;z-index:40;background:rgb(16 17 20 / .4);
+    opacity:0;transition:opacity .16s ease-out;
+  }
+  .sheet-back.on{opacity:1}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;
+    margin:0 auto;max-width:480px;max-height:86vh;overflow-y:auto;
+    padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0;
+    background:var(--card);color:var(--text);
+    box-shadow:0 -10px 44px rgb(0 0 0 / .26);
+    transform:translateY(8%);opacity:0;
+    transition:transform .18s ease-out,opacity .16s ease-out;
+  }
+  .sheet.on{transform:none;opacity:1}
+  [hidden]{display:none !important}
+  body.sheet-lock{overflow:hidden}
+  .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 2px 2px;position:sticky;top:0;z-index:1;
+    background:var(--card);padding-bottom:2px;
+  }
+  .sheet-title{font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .sheet-x{
+    min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;
+    background:none;color:var(--quiet);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .sheet-x:focus-visible{outline:2px solid var(--key);outline-offset:-2px}
+  .pick-label{font-size:12px;font-weight:600;color:var(--quiet);margin:8px 2px 6px}
+  .ygrid,.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ybtn,.mbtn{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;border:0;border-radius:12px;background:var(--fill);
+    color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    transition:transform .12s ease-out;
+  }
+  .ybtn:active,.mbtn:active{transform:scale(.97)}
+  .ybtn[aria-pressed="true"],.mbtn[aria-pressed="true"]{background:var(--key);color:var(--on-key);font-weight:700}
+  .ybtn:focus-visible,.mbtn:focus-visible{outline:2px solid var(--key);outline-offset:2px}
 
   /* section head */
   .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px}
@@ -225,7 +313,7 @@
   .picker-label{font-size:12px;font-weight:600;color:var(--quiet);padding-left:2px}
   .picker{display:flex;flex-wrap:wrap;gap:6px;padding:0;min-width:0}
   .pill{
-    flex:0 0 auto;min-height:44px;padding:0 13px;border:0;border-radius:999px;
+    flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border:0;border-radius:999px;
     background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:500;
     cursor:pointer;transition:transform .12s ease-out;
   }
@@ -268,7 +356,9 @@
   <div class="cols">
     <section class="card cal" aria-label="달력">
       <div class="cal-head">
-        <h2 id="monthLabel"></h2>
+        <button type="button" class="month-btn" id="monthBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="연도와 월 선택">
+          <span id="monthLabel"></span><span class="caret" aria-hidden="true">▼</span>
+        </button>
         <div class="cal-nav">
           <button type="button" class="btn" id="prevBtn" aria-label="이전 달">이전</button>
           <button type="button" class="btn" id="todayBtn">오늘</button>
@@ -300,6 +390,18 @@
       </section>
     </div>
   </div>
+</div>
+
+<div class="sheet-back" id="sheetBack" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-head">
+    <strong class="sheet-title" id="sheetTitle">년·월로 이동</strong>
+    <button type="button" class="sheet-x" id="sheetClose">닫기</button>
+  </div>
+  <div class="pick-label" id="pickYearLabel">연도</div>
+  <div class="ygrid" id="yearGrid" role="group" aria-labelledby="pickYearLabel"></div>
+  <div class="pick-label" id="pickMonthLabel">월</div>
+  <div class="mgrid" id="monthGrid" role="group" aria-labelledby="pickMonthLabel"></div>
 </div>
 
 <script>
@@ -352,6 +454,24 @@
     if (cls) n.className = cls;
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
+  }
+
+  /* ---------- person colors ---------- */
+  var WHO_COLOR = {
+    '엄마':'var(--c-mom)', '예슬':'var(--c-me)', '꽁치':'var(--c-kkong)',
+    '라히':'var(--c-rah)', '혜수':'var(--c-hye)', '스넉':'var(--c-snuk)'
+  };
+  function whoColor(who){ return WHO_COLOR[who] || 'var(--c-none)'; }
+  function colorDot(who){
+    var d = el('span','cdot');
+    d.style.background = whoColor(who);
+    return d;
+  }
+  function colorTag(who){
+    var t = el('span','tag');
+    t.appendChild(colorDot(who));
+    t.appendChild(document.createTextNode(who));
+    return t;
   }
 
   /* ---------- network status ---------- */
@@ -548,13 +668,22 @@
     var box = document.getElementById('members');
     box.textContent = '';
     MEMBERS.forEach(function(name){
-      box.appendChild(el('span','chip', name));
+      var chip = el('span','chip');
+      chip.appendChild(colorDot(name));
+      chip.appendChild(document.createTextNode(name));
+      box.appendChild(chip);
     });
+    var none = el('span','chip chip-none');
+    none.appendChild(colorDot(''));
+    none.appendChild(document.createTextNode('공용'));
+    none.setAttribute('aria-label','담당 없는 공용 일정');
+    box.appendChild(none);
   }
 
   /* ---------- calendar ---------- */
   function renderCalendar(){
     monthLabel.textContent = view.y + '년 ' + (view.m+1) + '월';
+    monthBtn.setAttribute('aria-label', view.y + '년 ' + (view.m+1) + '월, 연도와 월 선택');
     grid.textContent = '';
     var firstDow = new Date(view.y, view.m, 1).getDay();
     var days = new Date(view.y, view.m+1, 0).getDate();
@@ -581,10 +710,18 @@
       b.setAttribute('aria-label', (view.m+1) + '월 ' + dayNum + '일 ' + WEEK[dow] + '요일');
       b.appendChild(el('span','num', String(dayNum)));
 
-      var n = eventsOn(ds).length;
+      var dayEvts = eventsOn(ds);
+      var n = dayEvts.length;
       var dots = el('span','dots');
-      for (var k = 0; k < Math.min(n, 3); k++) dots.appendChild(el('span','dot'));
+      var shown = n > 3 ? 2 : n;
+      for (var k = 0; k < shown; k++){
+        var dk = el('span','dot');
+        dk.style.background = whoColor(dayEvts[k].who);
+        dots.appendChild(dk);
+      }
+      if (n > 3) dots.appendChild(el('span','dot more', '+' + (n - 2)));
       b.appendChild(dots);
+      if (n) b.setAttribute('aria-label', (view.m+1) + '월 ' + dayNum + '일 ' + WEEK[dow] + '요일, 일정 ' + n + '개');
 
       (function(date){
         b.addEventListener('click', function(){
@@ -613,8 +750,8 @@
     var box = el('div','picker-box');
     box.appendChild(el('div','picker-label', labelText));
     var row = el('div','picker');
-    var items = [{n:'', label:'선택 안 함'}].concat(MEMBERS.map(function(name){
-      return { n:name, label:name };
+    var items = [{n:'', label:'선택 안 함', c:'var(--c-none)'}].concat(MEMBERS.map(function(name){
+      return { n:name, label:name, c:whoColor(name) };
     }));
     var pills = {};
     var cur = current || '';
@@ -626,8 +763,12 @@
       onChange(cur);
     }
     items.forEach(function(it){
-      var b = el('button','pill', it.label);
+      var b = el('button','pill');
       b.type = 'button';
+      var pd = el('span','cdot');
+      pd.style.background = it.c;
+      b.appendChild(pd);
+      b.appendChild(document.createTextNode(it.label));
       b.setAttribute('aria-pressed', it.n === cur ? 'true' : 'false');
       b.addEventListener('click', function(){ choose(it.n); });
       pills[it.n] = b;
@@ -724,7 +865,7 @@
     li.appendChild(main);
 
     var sub = el('div','row-sub');
-    if (ev.who) sub.appendChild(el('span','tag', ev.who));
+    if (ev.who) sub.appendChild(colorTag(ev.who));
 
     var acts = el('div','acts');
     if (confirmId === 'evt:' + ev.id){
@@ -920,7 +1061,7 @@
     li.appendChild(main);
 
     var sub = el('div','row-sub note-sub');
-    if (n.who) sub.appendChild(el('span','tag', n.who));
+    if (n.who) sub.appendChild(colorTag(n.who));
     if (n.done && n.doneAt) sub.appendChild(el('span','done-date', '완료 ' + n.doneAt));
 
     var acts = el('div','acts');
@@ -1033,6 +1174,117 @@
       evtForm = null;
     }
   }
+
+  /* ---------- month / year picker ---------- */
+  var YEAR_MIN = 2020, YEAR_MAX = 2035;
+  var monthBtn = document.getElementById('monthBtn');
+  var sheetBack = document.getElementById('sheetBack');
+  var sheetEl = document.getElementById('sheet');
+  var yearGrid = document.getElementById('yearGrid');
+  var monthGrid = document.getElementById('monthGrid');
+  var pickYear = view.y;
+  var sheetOpen = false;
+  var sheetTimer = null;
+
+  function buildYearGrid(){
+    yearGrid.textContent = '';
+    for (var y = YEAR_MIN; y <= YEAR_MAX; y++){
+      (function(yy){
+        var b = el('button','ybtn', yy + '년');
+        b.type = 'button';
+        b.setAttribute('data-year', String(yy));
+        b.setAttribute('aria-pressed', yy === pickYear ? 'true' : 'false');
+        b.addEventListener('click', function(){ chooseYear(yy); });
+        yearGrid.appendChild(b);
+      })(y);
+    }
+  }
+  function buildMonthGrid(){
+    monthGrid.textContent = '';
+    for (var m = 0; m < 12; m++){
+      (function(mm){
+        var b = el('button','mbtn', (mm+1) + '월');
+        b.type = 'button';
+        b.setAttribute('data-month', String(mm));
+        b.setAttribute('aria-pressed', (pickYear === view.y && mm === view.m) ? 'true' : 'false');
+        b.addEventListener('click', function(){ goToMonth(pickYear, mm); });
+        monthGrid.appendChild(b);
+      })(m);
+    }
+  }
+  function syncMonthPressed(){
+    for (var i = 0; i < monthGrid.children.length; i++){
+      var c = monthGrid.children[i];
+      var mm = Number(c.getAttribute('data-month'));
+      c.setAttribute('aria-pressed', (pickYear === view.y && mm === view.m) ? 'true' : 'false');
+    }
+  }
+  function chooseYear(yy){
+    pickYear = yy;
+    for (var i = 0; i < yearGrid.children.length; i++){
+      var c = yearGrid.children[i];
+      c.setAttribute('aria-pressed', Number(c.getAttribute('data-year')) === pickYear ? 'true' : 'false');
+    }
+    syncMonthPressed();
+  }
+  function openSheet(){
+    if (sheetOpen) return;
+    sheetOpen = true;
+    pickYear = Math.min(Math.max(view.y, YEAR_MIN), YEAR_MAX);
+    if (sheetTimer){ clearTimeout(sheetTimer); sheetTimer = null; }
+    buildYearGrid();
+    buildMonthGrid();
+    sheetBack.hidden = false;
+    sheetEl.hidden = false;
+    sheetEl.scrollTop = 0;
+    requestAnimationFrame(function(){
+      sheetBack.classList.add('on');
+      sheetEl.classList.add('on');
+    });
+    monthBtn.setAttribute('aria-expanded','true');
+    document.body.classList.add('sheet-lock');
+    var cur = yearGrid.querySelector('[aria-pressed="true"]');
+    if (cur){ try { cur.focus({ preventScroll:true }); } catch (e){ try { cur.focus(); } catch (e2){} } }
+  }
+  function closeSheet(restoreFocus){
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    sheetBack.classList.remove('on');
+    sheetEl.classList.remove('on');
+    monthBtn.setAttribute('aria-expanded','false');
+    document.body.classList.remove('sheet-lock');
+    if (sheetTimer) clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(function(){
+      if (!sheetOpen){ sheetBack.hidden = true; sheetEl.hidden = true; }
+      sheetTimer = null;
+    }, 200);
+    if (restoreFocus !== false){
+      try { monthBtn.focus({ preventScroll:true }); } catch (e){}
+    }
+  }
+  function goToMonth(y, m){
+    view = { y: y, m: m };
+    var t = new Date();
+    if (t.getFullYear() === y && t.getMonth() === m){
+      sel = todayYmd();
+    } else {
+      var day = sel ? parseYmd(sel).d : 1;
+      var last = new Date(y, m+1, 0).getDate();
+      sel = ymd(y, m, Math.min(day, last));
+    }
+    evtForm = null;
+    confirmId = null;
+    closeSheet(false);
+    render();
+  }
+  monthBtn.addEventListener('click', function(){
+    if (sheetOpen) closeSheet(); else openSheet();
+  });
+  document.getElementById('sheetClose').addEventListener('click', function(){ closeSheet(); });
+  sheetBack.addEventListener('click', function(){ closeSheet(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && sheetOpen){ closeSheet(); }
+  });
 
   document.getElementById('prevBtn').addEventListener('click', function(){
     view.m -= 1;
