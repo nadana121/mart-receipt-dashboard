@@ -19,6 +19,7 @@
     --sat:#1B5FA8;
     --danger:#B3261E;
     --ok:#1B6B3A;
+    --link:#0B57D0;
     --line:rgb(17 18 20 / .12);
     --r-card:20px;
     --r-in:12px;
@@ -36,6 +37,7 @@
       --sat:#8FC0F0;
       --danger:#F2938C;
       --ok:#8FD3A8;
+      --link:#8AB4F8;
       --line:rgb(255 255 255 / .16);
     }
   }
@@ -303,6 +305,20 @@
     background:var(--fill);color:var(--quiet);font-size:12px;font-weight:600;white-space:nowrap;
   }
   .done-date{font-size:12px;font-weight:600;color:var(--quiet);white-space:nowrap}
+  .mod-date{font-size:12px;font-weight:600;color:var(--quiet);white-space:nowrap}
+  /* inline URL links in note text and event titles */
+  .row-text a{
+    color:var(--link);
+    font-weight:600;
+    text-decoration:underline;
+    text-decoration-thickness:1.5px;
+    text-underline-offset:2px;
+    overflow-wrap:anywhere;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .row-text a:focus-visible{outline:2px solid var(--key);outline-offset:2px;border-radius:4px}
+  .done-list .row-text a{color:var(--link)}
   .ask{font-size:12px;font-weight:600;color:var(--danger);white-space:nowrap}
   .acts{margin-left:auto;display:flex;align-items:center;gap:2px}
   .act{
@@ -528,6 +544,55 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
+
+  /* ---------- inline URL links (built from DOM nodes only) ---------- */
+  var URL_RE = /https?:\/\/[^\s<>"']+/gi;
+  var URL_TAIL_RE = /[.,;:!?)\]}'"\u00bb\u201d\u2019\u2026\u3001\u3002\uff0c]+$/;
+  function countCh(s, ch){
+    var n = 0;
+    for (var i = 0; i < s.length; i++){ if (s.charAt(i) === ch) n++; }
+    return n;
+  }
+  function trimUrlTail(u){
+    var prev;
+    do {
+      prev = u;
+      var ch = u.slice(-1);
+      if (ch === ')' && countCh(u, '(') >= countCh(u, ')')) return u;
+      if (ch === ']' && countCh(u, '[') >= countCh(u, ']')) return u;
+      if (ch === '}' && countCh(u, '{') >= countCh(u, '}')) return u;
+      u = u.replace(URL_TAIL_RE, '');
+    } while (u !== prev);
+    return u;
+  }
+  function linkifyText(text){
+    var frag = document.createDocumentFragment();
+    var s = String(text === undefined || text === null ? '' : text);
+    var re = new RegExp(URL_RE.source, 'gi');
+    var last = 0, m;
+    while ((m = re.exec(s))){
+      var url = trimUrlTail(m[0]);
+      var start = m.index;
+      if (!/^https?:\/\//i.test(url) || url.replace(/^https?:\/\//i, '').length < 1) continue;
+      if (start > last) frag.appendChild(document.createTextNode(s.slice(last, start)));
+      var a = document.createElement('a');
+      a.href = url;
+      a.textContent = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      frag.appendChild(a);
+      last = start + url.length;
+      re.lastIndex = last;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    return frag;
+  }
+  function textWithLinks(cls, text){
+    var n = el('span', cls);
+    n.appendChild(linkifyText(text));
+    return n;
+  }
+
 
   /* ---------- person colors ---------- */
   var WHO_COLOR = {
@@ -994,7 +1059,7 @@
     var li = el('li','row');
     var main = el('div','row-main');
     main.appendChild(el('span','time', ev.t ? fmtTime(ev.t) : '종일'));
-    main.appendChild(el('span','row-text', ev.title));
+    main.appendChild(textWithLinks('row-text', ev.title));
     li.appendChild(main);
 
     var sub = el('div','row-sub');
@@ -1175,18 +1240,20 @@
       }
       var obj;
       var id;
+      var stamp = dotDate(new Date());
       if (note){
         id = note.id;
         obj = {
           text: text,
           who: who,
           done: !!note.done,
-          c: note.c || Date.now()
+          c: note.c || Date.now(),
+          updatedAt: stamp
         };
         if (note.done && note.doneAt) obj.doneAt = note.doneAt;
       } else {
         id = newId();
-        obj = { text: text, who: who, done: false, c: Date.now() };
+        obj = { text: text, who: who, done: false, c: Date.now(), updatedAt: stamp };
       }
       busy = true;
       msg.hidden = true;
@@ -1215,6 +1282,7 @@
       done: !n.done,
       c: n.c || Date.now()
     };
+    if (n.updatedAt) obj.updatedAt = n.updatedAt;
     if (obj.done) obj.doneAt = dotDate(new Date());
     putItem('notes', n.id, obj).then(function(){
       render();
@@ -1234,11 +1302,12 @@
     cb.appendChild(el('span','box'));
     cb.addEventListener('click', function(){ toggleNote(n); });
     main.appendChild(cb);
-    main.appendChild(el('span','row-text pre', n.text));
+    main.appendChild(textWithLinks('row-text pre', n.text));
     li.appendChild(main);
 
     var sub = el('div','row-sub note-sub');
     if (n.who) sub.appendChild(colorTag(n.who));
+    if (n.updatedAt) sub.appendChild(el('span','mod-date', '수정 ' + n.updatedAt));
     if (n.done && n.doneAt) sub.appendChild(el('span','done-date', '완료 ' + n.doneAt));
 
     var acts = el('div','acts');
