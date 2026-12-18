@@ -398,6 +398,51 @@
   .form-msg{margin:-4px 0 0;padding-left:2px;font-size:12px;font-weight:600;color:var(--danger)}
   .field.bad{box-shadow:inset 0 0 0 2px var(--danger)}
 
+  /* multiline event titles in search results */
+  .srow-title.pre{white-space:pre-wrap}
+  /* note photos (editor) */
+  .photo-box{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .photo-head{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .photo-add{align-self:flex-start}
+  .photo-file{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+  .photo-hint{font-size:12px;font-weight:600;color:var(--quiet);padding-left:2px}
+  .photo-grid{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .ph-edit{position:relative;width:80px;height:80px;flex:0 0 auto}
+  .ph-edit img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;background:var(--card)}
+  .ph-x{
+    position:absolute;top:-8px;right:-8px;width:44px;height:44px;padding:0;border:0;
+    display:flex;align-items:center;justify-content:center;background:none;cursor:pointer;
+  }
+  .ph-x span{
+    display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:rgb(16 17 20 / .8);color:#fff;font-size:16px;line-height:1;font-weight:700;
+    box-shadow:0 0 0 1.5px var(--card);
+  }
+  .ph-x:active span{transform:scale(.94)}
+  .ph-x:focus-visible{outline:2px solid var(--key);outline-offset:-2px;border-radius:50%}
+  .photo-msg{margin:-2px 0 0;padding-left:2px;font-size:12px;font-weight:600;color:var(--danger)}
+  /* note card thumbnails */
+  .note-photos{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 0 50px;min-width:0}
+  .note-photo{
+    flex:0 0 auto;width:76px;height:76px;min-height:44px;padding:0;border:0;border-radius:10px;
+    overflow:hidden;background:var(--fill);cursor:pointer;transition:transform .12s ease-out;
+  }
+  .note-photo:active{transform:scale(.96)}
+  .note-photo:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+  .note-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  /* photo lightbox */
+  .lightbox{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:60px 14px calc(24px + env(safe-area-inset-bottom));background:rgb(8 9 11 / .9);
+  }
+  .lightbox-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;display:block;background:#fff;box-shadow:0 12px 44px rgb(0 0 0 / .55)}
+  .lightbox-x{
+    position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;min-width:44px;min-height:44px;
+    padding:0 14px;border:0;border-radius:999px;background:rgb(255 255 255 / .16);color:#fff;
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .lightbox-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
   @media (hover:hover){
     .btn:hover{opacity:.86}
     .chip:not([aria-pressed="true"]):hover{border-color:var(--quiet)}
@@ -491,6 +536,11 @@
   <div class="ygrid" id="yearGrid" role="group" aria-labelledby="pickYearLabel"></div>
   <div class="pick-label" id="pickMonthLabel">월</div>
   <div class="mgrid" id="monthGrid" role="group" aria-labelledby="pickMonthLabel"></div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기" hidden>
+  <img class="lightbox-img" id="lightboxImg" alt="첨부 사진 크게 보기">
+  <button type="button" class="lightbox-x" id="lightboxClose">닫기</button>
 </div>
 
 <script>
@@ -768,6 +818,152 @@
     });
   }
 
+  /* ---------- note photos ---------- */
+  var MAX_PHOTOS = 4;
+  var PHOTO_MAX_SIDE = 900;
+  var PHOTO_Q = 0.75;
+  var PHOTO_RE = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+  function validPhoto(src){
+    return typeof src === 'string' && src.length < 3000000 && PHOTO_RE.test(src);
+  }
+  function photosOf(n){
+    if (!n || !Array.isArray(n.photos)) return [];
+    return n.photos.filter(validPhoto).slice(0, MAX_PHOTOS);
+  }
+  function shrinkToJpeg(im, maxSide, q){
+    var w = im.naturalWidth || im.width;
+    var h = im.naturalHeight || im.height;
+    if (!w || !h) throw new Error('dims');
+    var scale = Math.min(1, maxSide / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var cv = document.createElement('canvas');
+    cv.width = cw;
+    cv.height = ch;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(im, 0, 0, cw, ch);
+    return cv.toDataURL('image/jpeg', q);
+  }
+  function photoFromFile(file){
+    return new Promise(function(resolve, reject){
+      if (!file || !/^image\/(?:png|jpe?g|webp|gif|bmp|avif)$/i.test(file.type || '')){ reject(new Error('not image')); return; }
+      var reader = new FileReader();
+      reader.onerror = function(){ reject(new Error('read')); };
+      reader.onload = function(){
+        var raw = reader.result;
+        if (typeof raw !== 'string' || !/^data:image\/(?:png|jpe?g|webp|gif|bmp|avif);base64,[A-Za-z0-9+/=]+$/i.test(raw)){ reject(new Error('data')); return; }
+        var im = new Image();
+        im.onerror = function(){ reject(new Error('decode')); };
+        im.onload = function(){
+          try {
+            var out = shrinkToJpeg(im, PHOTO_MAX_SIDE, PHOTO_Q);
+            if (out.length > 220000) out = shrinkToJpeg(im, 720, 0.6);
+            if (!validPhoto(out)){ reject(new Error('encode')); return; }
+            resolve(out);
+          } catch (e){ reject(e); }
+        };
+        im.src = raw;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function notePhotoEditor(initial){
+    var photos = [];
+    (Array.isArray(initial) ? initial : []).forEach(function(s){
+      if (validPhoto(s) && photos.length < MAX_PHOTOS) photos.push(s);
+    });
+    var box = el('div','photo-box');
+    var head = el('div','photo-head');
+    var addBtn = el('button','btn photo-add','사진 추가');
+    addBtn.type = 'button';
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.multiple = true;
+    fileInput.className = 'photo-file';
+    fileInput.tabIndex = -1;
+    fileInput.setAttribute('aria-hidden','true');
+    head.appendChild(addBtn);
+    head.appendChild(fileInput);
+    box.appendChild(head);
+    var hint = el('div','photo-hint');
+    box.appendChild(hint);
+    var gridEl = el('div','photo-grid');
+    box.appendChild(gridEl);
+    var noteEl = el('div','photo-msg');
+    noteEl.hidden = true;
+    box.appendChild(noteEl);
+    var pending = 0;
+    function say(text, bad){
+      if (!text){ noteEl.hidden = true; noteEl.textContent = ''; return; }
+      noteEl.textContent = text;
+      noteEl.style.color = bad ? 'var(--danger)' : 'var(--quiet)';
+      noteEl.hidden = false;
+    }
+    function draw(){
+      gridEl.textContent = '';
+      photos.forEach(function(src, idx){
+        var cell = el('div','ph-edit');
+        var img = document.createElement('img');
+        img.alt = '첨부 사진 ' + (idx + 1);
+        img.src = src;
+        cell.appendChild(img);
+        var x = el('button','ph-x');
+        x.type = 'button';
+        x.setAttribute('aria-label','첨부 사진 ' + (idx + 1) + ' 삭제');
+        x.appendChild(el('span','', '\u00d7'));
+        x.addEventListener('click', function(){
+          photos.splice(idx, 1);
+          say('');
+          draw();
+        });
+        cell.appendChild(x);
+        gridEl.appendChild(cell);
+      });
+      hint.textContent = '사진은 최대 ' + MAX_PHOTOS + '장까지 · 고른 사진은 자동으로 줄여 저장돼요' + (photos.length ? ' (' + photos.length + '/' + MAX_PHOTOS + ')' : '');
+    }
+    draw();
+    addBtn.addEventListener('click', function(){
+      say('');
+      try { fileInput.click(); } catch (e){}
+    });
+    fileInput.addEventListener('change', function(){
+      var files = Array.prototype.slice.call(fileInput.files || []);
+      try { fileInput.value = ''; } catch (e){}
+      if (!files.length) return;
+      var room = MAX_PHOTOS - photos.length;
+      if (room <= 0){ say('사진은 최대 ' + MAX_PHOTOS + '장까지 넣을 수 있어요', true); return; }
+      var use = files.slice(0, room);
+      var trimmed = files.length > room;
+      var failed = 0;
+      use.forEach(function(file){
+        pending++;
+        say('사진을 준비하는 중이에요…', false);
+        photoFromFile(file).then(function(src){
+          pending--;
+          if (photos.length < MAX_PHOTOS) photos.push(src);
+          draw();
+          if (pending === 0){
+            if (failed) say('사진을 읽지 못했어요. 다른 사진을 골라 주세요', true);
+            else if (trimmed) say('사진은 최대 ' + MAX_PHOTOS + '장까지라 ' + room + '장만 넣었어요', true);
+            else say('');
+          }
+        }).catch(function(){
+          pending--;
+          failed++;
+          if (pending === 0) say('사진을 읽지 못했어요. 다른 사진을 골라 주세요', true);
+        });
+      });
+    });
+    return {
+      el: box,
+      photos: function(){ return photos.slice(0, MAX_PHOTOS).filter(validPhoto); },
+      busy: function(){ return pending > 0; }
+    };
+  }
+
   /* ---------- state ---------- */
   var now = new Date();
   var view = { y: now.getFullYear(), m: now.getMonth() };
@@ -995,11 +1191,11 @@
   /* ---------- event form ---------- */
   function evtFormEl(ev){
     var form = el('div','form');
-    var input = el('input','field');
-    input.type = 'text';
+    var input = el('textarea','field');
     input.placeholder = '일정 내용 (예: 병원 예약)';
     input.setAttribute('aria-label','일정 내용');
-    input.maxLength = 100;
+    input.rows = 2;
+    input.maxLength = 300;
     input.value = ev ? ev.title : '';
     form.appendChild(input);
 
@@ -1059,7 +1255,7 @@
     var li = el('li','row');
     var main = el('div','row-main');
     main.appendChild(el('span','time', ev.t ? fmtTime(ev.t) : '종일'));
-    main.appendChild(textWithLinks('row-text', ev.title));
+    main.appendChild(textWithLinks('row-text pre', ev.title));
     li.appendChild(main);
 
     var sub = el('div','row-sub');
@@ -1201,7 +1397,7 @@
       top.appendChild(el('span','srow-time', ev.t ? fmtTime(ev.t) : '종일'));
       b.appendChild(top);
       var main = el('div','srow-main');
-      main.appendChild(el('span','srow-title', ev.title));
+      main.appendChild(textWithLinks('srow-title pre', ev.title));
       if (ev.who) main.appendChild(colorTag(ev.who));
       b.appendChild(main);
       b.addEventListener('click', function(){ jumpToDate(ev.d); });
@@ -1220,6 +1416,9 @@
     area.value = note ? note.text : '';
     form.appendChild(area);
 
+    var pe = notePhotoEditor(note ? note.photos : null);
+    form.appendChild(pe.el);
+
     var who = note ? (note.who || '') : '';
     form.appendChild(memberPicker('작성자 (선택)', who, function(v){ who = v; }));
 
@@ -1230,8 +1429,14 @@
     var busy = false;
     form.appendChild(formActions(function(){
       if (busy) return;
+      if (pe.busy()){
+        msg.textContent = '사진을 준비하는 중이에요. 잠시만 기다려 주세요';
+        msg.hidden = false;
+        return;
+      }
       var text = area.value.trim();
-      if (!text){
+      var pics = pe.photos();
+      if (!text && !pics.length){
         area.classList.add('bad');
         msg.textContent = '노트 내용을 적어 주세요';
         msg.hidden = false;
@@ -1250,10 +1455,12 @@
           c: note.c || Date.now(),
           updatedAt: stamp
         };
+        if (pics.length) obj.photos = pics;
         if (note.done && note.doneAt) obj.doneAt = note.doneAt;
       } else {
         id = newId();
         obj = { text: text, who: who, done: false, c: Date.now(), updatedAt: stamp };
+        if (pics.length) obj.photos = pics;
       }
       busy = true;
       msg.hidden = true;
@@ -1275,6 +1482,21 @@
   }
 
   /* ---------- note row ---------- */
+  function notePhotoStrip(pics){
+    var pg = el('div','note-photos');
+    pics.forEach(function(src, idx){
+      var pb = el('button','note-photo');
+      pb.type = 'button';
+      pb.setAttribute('aria-label','첨부 사진 ' + (idx + 1) + ' 크게 보기');
+      var im = document.createElement('img');
+      im.alt = '첨부 사진 ' + (idx + 1);
+      if (validPhoto(src)) im.src = src;
+      pb.appendChild(im);
+      pb.addEventListener('click', function(){ openLightbox(src); });
+      pg.appendChild(pb);
+    });
+    return pg;
+  }
   function toggleNote(n){
     var obj = {
       text: n.text,
@@ -1283,6 +1505,8 @@
       c: n.c || Date.now()
     };
     if (n.updatedAt) obj.updatedAt = n.updatedAt;
+    var pics = photosOf(n);
+    if (pics.length) obj.photos = pics;
     if (obj.done) obj.doneAt = dotDate(new Date());
     putItem('notes', n.id, obj).then(function(){
       render();
@@ -1304,6 +1528,9 @@
     main.appendChild(cb);
     main.appendChild(textWithLinks('row-text pre', n.text));
     li.appendChild(main);
+
+    var pics = photosOf(n);
+    if (pics.length) li.appendChild(notePhotoStrip(pics));
 
     var sub = el('div','row-sub note-sub');
     if (n.who) sub.appendChild(colorTag(n.who));
@@ -1599,6 +1826,33 @@
     if (document.visibilityState === 'visible' && !streamOk){
       fetchAll().then(function(){ setNet('on'); }).catch(function(){ setNet('warn'); });
     }
+  });
+
+
+  /* ---------- photo lightbox ---------- */
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxClose = document.getElementById('lightboxClose');
+  var lightboxOpen = false;
+  function openLightbox(src){
+    if (!validPhoto(src)) return;
+    lightboxImg.src = src;
+    lightbox.hidden = false;
+    lightboxOpen = true;
+    try { lightboxClose.focus({ preventScroll:true }); } catch (e){}
+  }
+  function closeLightbox(){
+    if (!lightboxOpen) return;
+    lightboxOpen = false;
+    lightbox.hidden = true;
+    lightboxImg.removeAttribute('src');
+  }
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function(e){
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && lightboxOpen) closeLightbox();
   });
 
   /* ---------- start ---------- */
