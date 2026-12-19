@@ -297,6 +297,7 @@
   }
   .row-text{flex:1;min-width:0;font-size:15px;line-height:1.45;font-weight:500}
   .row-text.pre{white-space:pre-wrap}
+  .row-text.folded{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .row-sub{display:flex;align-items:center;gap:8px;min-height:44px;padding-left:66px;margin-top:-2px;flex-wrap:wrap}
   .note-sub{padding-left:50px}
   .note-main{align-items:flex-start;gap:6px}
@@ -331,6 +332,7 @@
   .act:focus-visible{outline:2px solid var(--key);outline-offset:-2px}
   .act.danger{color:var(--danger)}
   .act.copied{color:var(--ok)}
+  .act.fold{color:var(--text)}
   .empty-row{padding:14px 4px 10px;font-size:13px;color:var(--quiet);white-space:pre-wrap;line-height:1.5}
 
   /* checkbox */
@@ -553,6 +555,27 @@
 
   var MEMBERS = ['엄마','예슬','꽁치','라히','혜수','스넉'];
   var OPEN_KEY = 'park_done_open';
+  var FOLD_KEY = 'park_fold_';
+  var folded = {};
+  function loadFolded(){
+    folded = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf(FOLD_KEY) === 0 && localStorage.getItem(k) === '1'){
+          folded[k.slice(FOLD_KEY.length)] = true;
+        }
+      }
+    } catch (e){}
+  }
+  function isFolded(id){ return !!folded[id]; }
+  function setFolded(id, on){
+    if (on) folded[id] = true; else delete folded[id];
+    try {
+      if (on) localStorage.setItem(FOLD_KEY + id, '1');
+      else localStorage.removeItem(FOLD_KEY + id);
+    } catch (e){}
+  }
   var WEEK = ['일','월','화','수','목','금','토'];
 
   var tree = {};
@@ -1515,8 +1538,24 @@
     });
   }
 
+  function noteFirstLine(n){
+    var t = String(n.text || '');
+    var lines = t.split(/\r?\n/);
+    var first = '';
+    for (var i = 0; i < lines.length; i++){
+      if (lines[i].trim() !== ''){ first = lines[i].replace(/\s+$/, ''); break; }
+    }
+    if (!first){
+      var pics = photosOf(n);
+      if (pics.length) return '사진 ' + pics.length + '장';
+      return '(내용 없음)';
+    }
+    return first;
+  }
+
   function noteRow(n, isDone){
-    var li = el('li','row' + (isDone ? ' done' : ''));
+    var isFold = isFolded(n.id);
+    var li = el('li','row' + (isDone ? ' done' : '') + (isFold ? ' note-folded' : ''));
     var main = el('div','row-main note-main');
 
     var cb = el('button','check');
@@ -1526,11 +1565,13 @@
     cb.appendChild(el('span','box'));
     cb.addEventListener('click', function(){ toggleNote(n); });
     main.appendChild(cb);
-    main.appendChild(textWithLinks('row-text pre', n.text));
+    var textEl = textWithLinks('row-text pre' + (isFold ? ' folded' : ''), isFold ? noteFirstLine(n) : n.text);
+    textEl.id = 'note-text-' + n.id;
+    main.appendChild(textEl);
     li.appendChild(main);
 
     var pics = photosOf(n);
-    if (pics.length) li.appendChild(notePhotoStrip(pics));
+    if (pics.length && !isFold) li.appendChild(notePhotoStrip(pics));
 
     var sub = el('div','row-sub note-sub');
     if (n.who) sub.appendChild(colorTag(n.who));
@@ -1555,6 +1596,15 @@
         });
       }));
     } else {
+      var foldBtn = actBtn(isFold ? '펼치기' : '접기', 'fold', function(){
+        setFolded(n.id, !isFolded(n.id));
+        renderNotes();
+        focusFoldBtn(n.id);
+      });
+      foldBtn.setAttribute('data-fold-id', n.id);
+      foldBtn.setAttribute('aria-expanded', isFold ? 'false' : 'true');
+      foldBtn.setAttribute('aria-controls', 'note-text-' + n.id);
+      acts.appendChild(foldBtn);
       var copy = actBtn('복사','copy',function(){
         copyNote(n.text, copy);
       });
@@ -1572,6 +1622,16 @@
     sub.appendChild(acts);
     li.appendChild(sub);
     return li;
+  }
+
+  function focusFoldBtn(id){
+    var btns = document.querySelectorAll('[data-fold-id]');
+    for (var i = 0; i < btns.length; i++){
+      if (btns[i].getAttribute('data-fold-id') === id){
+        try { btns[i].focus({ preventScroll:true }); } catch (e){}
+        return;
+      }
+    }
   }
 
   /* ---------- notes section ---------- */
@@ -1857,6 +1917,7 @@
 
   /* ---------- start ---------- */
   renderMembers();
+  loadFolded();
   setNet('load');
   render();
   fetchAll().catch(function(){
